@@ -283,6 +283,9 @@ dialog form[method=dialog]>button{width:100%}button:disabled{opacity:.45;cursor:
 @media(pointer:coarse){button,.btn,summary,.hb{touch-action:manipulation}}
 .tl{display:inline-flex;align-items:center;gap:.4rem;text-decoration:none}.tl svg{width:1rem;height:1rem;color:var(--mut);transition:color .2s}.tl:hover svg{color:var(--acc)}
 #syw{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem;max-width:1120px;margin:0 auto;padding:.55rem 1.5rem;font-size:.92rem;color:var(--mut);border-bottom:1px solid var(--ln)}#syw[hidden]{display:none}.swb{display:flex;gap:.5rem}
+#syw.syi{animation:sywin .24s ease-out;overflow:hidden}#syw.syo{animation:sywout .2s ease-in forwards;overflow:hidden}
+@keyframes sywin{from{opacity:0;max-height:0;padding-top:0;padding-bottom:0;transform:translateY(-6px)}to{opacity:1;max-height:14rem;padding-top:.55rem;padding-bottom:.55rem;transform:none}}
+@keyframes sywout{from{opacity:1;max-height:14rem;padding-top:.55rem;padding-bottom:.55rem;transform:none}to{opacity:0;max-height:0;padding-top:0;padding-bottom:0;transform:translateY(-6px)}}
 #sysec [hidden]{display:none!important}
 .sycode{display:block;font:600 1.05rem/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;padding:.6rem .8rem;border:1px solid var(--ln);border-radius:.4rem;background:var(--pap);user-select:all;word-break:break-all}
 .syj{display:flex;gap:.5rem;margin-top:.6rem}.syj input{flex:1;min-width:0}
@@ -467,7 +470,9 @@ async function syQR(){const box=$('#syqr');if(box.innerHTML){box.innerHTML='';re
  catch{box.textContent='Could not load the QR code. Use Copy link instead.'}}
 function syBar(){const b=$('#syw');if(!b)return;let m='';
  if(syOn()){if(!SY.code){if(!localStorage.cjwn&&(cur.size>=1||lib.size>=10)&&Date.now()-(+localStorage.cjwd||0)>2*864e5)m='warn'}else if(SY.st=='error')m='err'}
- b.hidden=!m;if(!m)return;
+ const shown=!b.hidden&&!b.classList.contains('syo'),rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ if(!m){if(shown){clearTimeout(b._t);if(rm)b.hidden=true;else{b.classList.remove('syi');b.classList.add('syo');b._t=setTimeout(()=>{b.hidden=true;b.classList.remove('syo')},220)}}return}
+ if(!shown){clearTimeout(b._t);b.classList.remove('syo','syi');b.hidden=false;if(!rm){void b.offsetWidth;b.classList.add('syi');b._t=setTimeout(()=>b.classList.remove('syi'),260)}}
  $('#sywt').textContent=m=='warn'?'Your library isn’t synced. If you clear your browser data or cache, you’ll lose your curations, movies and everything else. Set up sync to keep a backup.':'Sync is not working ('+syErr()+'). Your changes are still saved in this browser.';
  $('#sywb').hidden=$('#sywx').hidden=$('#sywn').hidden=m!='warn'}
 const XB='<button class="dng" data-a="xopen">Delete account…</button>';
