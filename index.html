@@ -308,7 +308,7 @@ a.pri:hover,a.pri:focus-visible{color:var(--bg)}
 </style></head><body>
 <header><button class="hb" id="hb" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><svg class="m3" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="hl" id="hl" aria-hidden="true"></span><nav id="mnav"><a data-r="watchlist" href="#/watchlist">To Watch</a><a data-r="catalog" href="#/catalog">Catalog</a><span class="nv"><a data-r="curations" href="#/curations">Curations</a><div class="nvm" id="cunav"></div></span><a data-r="stats" href="#/stats">Statistics</a></nav>
 <div class="hc" id="hc"></div></header>
-<div id="syw" hidden><span id="sywt"></span><span class="swb"><button class="pri" id="sywb" data-a="sysetup">Set up sync</button><button id="sywx" data-a="sydismiss">Dismiss</button></span></div>
+<div id="syw" hidden><span id="sywt"></span><span class="swb"><button class="pri" id="sywb" data-a="sysetup">Set up sync</button><button id="sywx" data-a="sydismiss">Dismiss</button><button id="sywn" data-a="sydontshow">Don’t show again</button></span></div>
 <main id="app"></main>
 <aside id="kw" role="region" aria-label="Add your own TMDB key" hidden><div><p><b>Add your own free TMDB key.</b> You are on a shared key, so searching and loading are slower and can run out. Your own key is free, takes about a minute, and makes everything faster.</p><span class="swb"><a class="btn pri" href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">Get a free key</a><button type="button" data-a="settings">I have a key</button></span></div></aside>
 <dialog id="sdlg" class="sd" aria-label="Search"><div class="sw"><div class="sh"><span class="sic" id="sic"></span><input id="q" type="text" placeholder="Search movies and TV series..." autocomplete="off" spellcheck="false" aria-label="Search movies and TV series"><button class="ib" data-a="closesearch" aria-label="Close search"></button></div><div class="ld"></div><div id="sres" aria-live="polite"></div></div></dialog>
@@ -466,10 +466,10 @@ async function syQR(){const box=$('#syqr');if(box.innerHTML){box.innerHTML='';re
   const q=qrcode(0,'M');q.addData(link);q.make();box.innerHTML='<div class="qr">'+q.createSvgTag({cellSize:4,margin:2,scalable:true})+'</div><p class="m">Scan with your phone camera to connect it to this library.</p>'}
  catch{box.textContent='Could not load the QR code. Use Copy link instead.'}}
 function syBar(){const b=$('#syw');if(!b)return;let m='';
- if(syOn()){if(!SY.code){if(Date.now()-(+localStorage.cjwd||0)>14*864e5)m='warn'}else if(SY.st=='error')m='err'}
+ if(syOn()){if(!SY.code){if(!localStorage.cjwn&&(cur.size>=1||lib.size>=10)&&Date.now()-(+localStorage.cjwd||0)>2*864e5)m='warn'}else if(SY.st=='error')m='err'}
  b.hidden=!m;if(!m)return;
- $('#sywt').textContent=m=='warn'?'Not synced: this library exists only in this browser. Clearing browser data or switching device loses it.':'Sync is not working ('+syErr()+'). Your changes are still saved in this browser.';
- $('#sywb').hidden=$('#sywx').hidden=m!='warn'}
+ $('#sywt').textContent=m=='warn'?'Your library isn’t synced. If you clear your browser data or cache, you’ll lose your curations, movies and everything else. Set up sync to keep a backup.':'Sync is not working ('+syErr()+'). Your changes are still saved in this browser.';
+ $('#sywb').hidden=$('#sywx').hidden=$('#sywn').hidden=m!='warn'}
 const XB='<button class="dng" data-a="xopen">Delete account…</button>';
 function syUI(){const sec=$('#sysec');if(sec)sec.hidden=!syOn();const xf=$('#xfb');if(xf)xf.hidden=syOn();syBar();
  const i=$('#syinfo'),a=$('#syacts'),j=$('#syjoin'),c=$('#sycode');if(!i||!syOn())return;
@@ -829,7 +829,7 @@ document.addEventListener('click',async e=>{if(MENU&&!e.target.closest('.sw2'))c
  if(a.startsWith('cu:'))return cuAct(a.slice(3),b);
  if(a=='syforgot'){const f=$('#syfg'),o=f.hidden;f.hidden=!o;b.setAttribute('aria-expanded',o);if(o)$('#syfgt').focus();return}if(a=='syforgotsend')return syForgotSend();
  if(a=='sycreate'){const L=syNorm(LS('cjlast',''));return L&&syOk(L)&&lib.size+cur.size?syJoin(L,true,true):syJoin(syGen(),true)}if(a=='syjoin')return syJoin($('#syin').value,false);if(a=='sycopy')return syCopy(syFmt(SY.code),'Code copied.');if(a=='sylink')return syCopy(syLink(),'Link copied.');if(a=='syqr')return syQR();if(a=='systop')return syStop();
- if(a=='symerge'||a=='sybrowser'||a=='sycloud')return syPick(a.slice(2));if(a=='sycancel')return $('#sydlg').close();if(a=='sydismiss'){localStorage.cjwd=Date.now();return syBar()}
+ if(a=='symerge'||a=='sybrowser'||a=='sycloud')return syPick(a.slice(2));if(a=='sycancel')return $('#sydlg').close();if(a=='sydismiss'){localStorage.cjwd=Date.now();return syBar()}if(a=='sydontshow'){localStorage.cjwn='1';return syBar()}
  if(a=='sysetup'){closeS();paintSet();$('#dlg').showModal();return $('#sysec').scrollIntoView({block:'start'})}
  if(a=='settings'){closeS();paintSet();return $('#dlg').showModal()}
  if(a=='theme'){const n=document.documentElement.dataset.t=='dark'?'light':'dark';document.documentElement.dataset.t=localStorage.th=n;return}
@@ -970,7 +970,7 @@ function xExport(code){const u=URL.createObjectURL(new Blob([JSON.stringify({app
    It does two jobs: other devices still using the code see it and stop syncing (otherwise they would upload their copy again and bring the
    library back), and nobody can connect to that code again (see syJoin). It lives at libraries/Deleted/items/<fingerprint> (Firestore creates it on the first delete), and the Firestore rules refuse any write to a library whose tombstone exists. It is written in the same batch as the first deletes, so for a
    library under 400 items the whole cloud deletion is all-or-nothing. ===== */
-const xKeys=['key','openin','prefs','th','sync','cjdel','cjsetu','cjwd','cjupd','cjlast'];
+const xKeys=['key','openin','prefs','th','sync','cjdel','cjsetu','cjwd','cjupd','cjlast','cjwn'];
 let xBusy=false,xTombed=false;
 /* Small synchronous SHA-256, because crypto.subtle only exists on https or localhost. Returns 32 bytes. */
 function xSha(str){const m=[...new TextEncoder().encode(str)],l=m.length*8,K=[],H=[],f=x=>(x-Math.floor(x))*4294967296|0,rr=(x,n)=>x>>>n|x<<32-n;
