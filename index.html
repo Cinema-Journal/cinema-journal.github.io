@@ -315,6 +315,16 @@ a.pri:hover,a.pri:focus-visible{color:var(--bg)}
 #kw>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1.2rem;max-width:1120px;margin:0 auto;padding:.7rem 1.5rem;font-size:.95rem}
 #kw p{margin:0;flex:1 1 22rem}#kw b{font-weight:600}#kw .swb a{text-decoration:none;display:inline-block}
 @media(max-width:680px){#kw>div{padding:.65rem .9rem}#kw .swb{flex:1 1 100%}#kw .swb>*{flex:1 1 0;text-align:center}}
+/* Groups in To Watch / Catalog: hover button, open-group clue (left, or on top when the group continues from the row above), missing films on a collection page */
+.gxb{position:absolute;left:.4rem;top:.4rem;z-index:2;width:1.7rem;height:1.7rem;background:#0008;border:1px solid #fff5;color:#fff;opacity:0;transition:opacity .2s,color .2s}
+.gxb svg{width:.95rem;height:.95rem}.c:hover .gxb,.gxb:focus-visible{opacity:1}.gxb:hover{background:#000b;color:var(--acc)}
+@media(hover:none){.gxb{opacity:1}}
+.c[data-gx]{position:relative;--gl:.7rem;--gt:1.1rem}
+.c[data-gx]::before{content:'';position:absolute;left:calc(var(--gl)*-1 - 1.5px);top:0;bottom:0;width:3px;border-radius:2px;background:var(--acc);pointer-events:none}
+.c[data-gx][data-gt]::before{left:0;right:0;width:auto;bottom:auto;top:calc(var(--gt)*-1 - 1.5px);height:3px}
+@media(max-width:680px){.c[data-gx]{--gl:.45rem;--gt:.85rem}}
+.c.cx .p{opacity:.55;filter:grayscale(.4);outline:2px dashed var(--acc);outline-offset:-2px}.c.cx:hover .p{opacity:.85}
+.c.cx .cxn{color:var(--acc);font-size:.8rem;letter-spacing:.04em}.cxa{color:#fff}
 </style></head><body>
 <header><button class="hb" id="hb" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><svg class="m3" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="hl" id="hl" aria-hidden="true"></span><nav id="mnav"><a data-r="watchlist" href="#/watchlist">To Watch</a><a data-r="catalog" href="#/catalog">Catalog</a><span class="nv"><a data-r="curations" href="#/curations">Curations</a><div class="nvm" id="cunav"></div></span><a data-r="stats" href="#/stats">Statistics</a></nav>
 <div class="hc" id="hc"></div></header>
@@ -525,8 +535,9 @@ const PROVIDERS={tmdb:{
   for(const a in q)u.searchParams.set(a,q[a]);
   let r;for(let n=0;;n++){await gate();r=await fetch(u,{headers:h,signal:sig});if(own&&r.status==401){dropKey('TMDB rejected your API key, so it was removed. Using the shared key.');return this.call(path,q,sig)}if(r.status!=429||n>1)break;await new Promise(o=>setTimeout(o,1000*(+r.headers.get('Retry-After')||1)))}
   if(!r.ok||(!own&&!/json/.test(r.headers.get('content-type')||'')))throw Error(own?(r.status==401?'TMDB rejected the API key.':r.status==429?'TMDB is busy, try again in a moment.':'TMDB error '+r.status):(r.status==429?'The shared key is busy. Add your own TMDB API key in Settings for unlimited use.':SH));return r.json()},
- async search(q,sig){const d=await this.call('/search/multi',{query:q,include_adult:false},sig);
-  return d.results.filter(x=>x.media_type=='movie'||x.media_type=='tv').map(x=>({id:x.media_type+':'+x.id,type:x.media_type,title:x.title||x.name,year:+(x.release_date||x.first_air_date||'').slice(0,4)||0,poster:IMG(x.poster_path,'w185'),rating:+(x.vote_average||0).toFixed(1),synopsis:x.overview||''}))},
+ async search(q,sig){const d=await this.call('/search/multi',{query:q,include_adult:false},sig);let c={results:[]};
+  try{c=await this.call('/search/collection',{query:q},sig)}catch(e){if(e.name=='AbortError')throw e}
+  return (c.results||[]).slice(0,3).map(x=>({id:'col:'+x.id,type:'collection',title:(x.name||'Collection').trim(),year:0,poster:IMG(x.poster_path,'w185'),rating:0,synopsis:x.overview||''})).concat(d.results.filter(x=>x.media_type=='movie'||x.media_type=='tv').map(x=>({id:x.media_type+':'+x.id,type:x.media_type,title:x.title||x.name,year:+(x.release_date||x.first_air_date||'').slice(0,4)||0,poster:IMG(x.poster_path,'w185'),rating:+(x.vote_average||0).toFixed(1),synopsis:x.overview||''})))},
  async load(id){const[type,n]=id.split(':'),tv=type=='tv';
   const d=await this.call(`/${type}/${n}`,{append_to_response:(tv?'aggregate_credits':'credits')+',external_ids'}),cr=tv?d.aggregate_credits:d.credits;
   const t={id,type,imdb:d.imdb_id||d.external_ids?.imdb_id||'',title:d.title||d.name,year:+(d.release_date||d.first_air_date||'').slice(0,4)||0,poster:IMG(d.poster_path,'w342'),genres:(d.genres||[]).map(g=>g.name),runtime:d.runtime||d.episode_run_time?.[0]||0,rating:+(d.vote_average||0).toFixed(1),ratingSource:'TMDB',synopsis:d.overview||'',cast:cr.cast.slice(0,15).map(person),directors:(tv?d.created_by||[]:cr.crew.filter(c=>c.job=='Director')).map(person)};if(!tv)t.col=colOf(d);
@@ -535,15 +546,26 @@ const PROVIDERS={tmdb:{
 const prov=()=>PROVIDERS[P.provider||'tmdb'];
 
 const ADD=new Set(),DUP=new Map();
-async function add(id){if(lib.has(id)||ADD.has(id))return;ADD.add(id);paintS();
+let ADDERR='';/* add(id,q): q = quiet, used when many films are added at once */
+async function add(id,q){if(lib.has(id)||ADD.has(id))return;ADD.add(id);paintS();
  try{const t=await prov().load(id),dup=all().find(x=>t.imdb&&x.imdb==t.imdb);
-  if(dup){DUP.set(id,dup.id);toast('Already in your library.')}
-  else{Object.assign(t,{status:'want'});await save(t);if(colOn(t)){await colFix();toast('Added \u201c'+t.title+'\u201d to \u201c'+t.col.name+'\u201d.')}else toast('Added \u201c'+t.title+'\u201d.')}}catch(e){toast(e.message)}
+  if(dup){DUP.set(id,dup.id);q||toast('Already in your library.')}
+  else{Object.assign(t,{status:'want'});await save(t);if(colOn(t)){const n=await colFix();q||toast('Added \u201c'+t.title+'\u201d to \u201c'+t.col.name+'\u201d.'+(n?' A group of yours with the same name now ends in (unofficial).':''))}else q||toast('Added \u201c'+t.title+'\u201d.')}}catch(e){ADDERR=e.message;q||toast(e.message)}
  ADD.delete(id);paintS();render()}
 async function refresh(t){const n=await prov().load(t.id),old=new Map(t.seasons.flatMap(s=>s.eps.map(e=>[s.n+'x'+e.n,e.w])));
  for(const s of n.seasons)for(const e of s.eps)e.w=old.get(s.n+'x'+e.n)||'';
  Object.assign(t,{seasons:n.seasons,cast:n.cast,directors:n.directors,genres:n.genres,synopsis:n.synopsis,poster:n.poster||t.poster,imdb:n.imdb||t.imdb});if(t.ratingSource!='Manual')t.rating=n.rating}
 
+/* Whole collections from TMDB. CPART caches /collection/<id> for the session (never stored); COLV = collections whose missing films are shown on their group page. */
+const CPART=new Map(),COLV=new Set();
+async function colLoad(cid){cid=String(cid);if(CPART.has(cid))return CPART.get(cid);const d=await prov().call('/collection/'+cid);
+ const c={id:cid,name:(d.name||'Collection').trim(),parts:(d.parts||[]).filter(x=>!x.media_type||x.media_type=='movie').map(x=>({id:'movie:'+x.id,title:x.title||'',year:+(x.release_date||'').slice(0,4)||0,poster:IMG(x.poster_path,'w342'),rating:+(x.vote_average||0).toFixed(1)}))};
+ CPART.set(cid,c);return c}
+const cmiss=cid=>{const c=CPART.get(String(cid));return c&&COLV.has(String(cid))?c.parts.filter(x=>!lib.has(x.id)):[]};
+async function addMany(ids,name){ids=ids.filter(i=>!lib.has(i)&&!ADD.has(i));if(!ids.length)return toast('Everything in \u201c'+name+'\u201d is already in your library.');
+ ADDERR='';const n0=lib.size;toast('Adding '+ids.length+' film'+(ids.length==1?'':'s')+'\u2026');await Promise.all(ids.map(i=>add(i,1)));const n=lib.size-n0;
+ toast(n?'Added '+n+' film'+(n==1?'':'s')+' from \u201c'+name+'\u201d.'+(n<ids.length?' '+(ids.length-n)+' could not be added.':''):ADDERR||'Nothing was added.')}
+async function addCol(key){if(ADD.has(key))return;ADD.add(key);paintS();try{const c=await colLoad(key.slice(4));await addMany(c.parts.map(x=>x.id),c.name)}catch(e){toast(e.message)}ADD.delete(key);paintS();render()}
 /* Derived data. A series is never "watched" unless every aired episode is. */
 const av=e=>!e.date||e.date<=T0,SL={want:'Not started',watching:'In progress',watched:'Completed'};
 function prog(t){if(t.type=='group'){const n=t.movies.length,w=t.movies.filter(m=>m.status=='watched').length;return{w,n,c:0,l:n-w,pct:n?Math.round(100*w/n):0}}
@@ -572,7 +594,7 @@ const ICON={search:IC('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"
  back:IC('<path d="m14.5 6-6 6 6 6"/>'),fwd:IC('<path d="m9.5 6 6 6-6 6"/>'),check:IC('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
  sort:IC('<path d="M4 7h16M7 12h10M10 17h4"/>'),x:IC('<path d="m6 6 12 12M18 6 6 18"/>'),chev:IC('<path d="m6 9 6 6 6-6"/>','chev'),star:IC('<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9Z"/>'),
  starf:IC('<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9Z"/>'),
- user:IC('<circle cx="12" cy="7.6" r="4"/><path d="M4.5 20.5c0-4 3.2-6.5 7.5-6.5s7.5 2.5 7.5 6.5z"/>')};
+ user:IC('<circle cx="12" cy="7.6" r="4"/><path d="M4.5 20.5c0-4 3.2-6.5 7.5-6.5s7.5 2.5 7.5 6.5z"/>'),plus:IC('<path d="M12 5v14M5 12h14"/>')};
 const img=t=>t.poster?`<img loading="lazy" alt="" src="${esc(t.poster)}">`:`<i>${esc(t.title)}</i>`;
 /* Ratings: t.rating is the database score (star icon); t.stars is the personal rating, 0-5 in half steps, shown out of 10 (person icon). */
 const sv=v=>+(v*2).toFixed(1),mrt=v=>v?`My rating: ${sv(v)}/10`:'My rating',
@@ -585,7 +607,7 @@ const sn=x=>`Season ${x.s}, Ep ${x.e.n}`;
 const epl=t=>t.seasons.flatMap(s=>s.eps.map(e=>({e,s:s.n}))).sort((a,b)=>a.s-b.s||a.e.n-b.e.n);
 const nextEp=t=>epl(t).find(x=>av(x.e)&&!x.e.w),lastEp=t=>epl(t).reduce((m,x)=>x.e.w&&(!m||x.e.w>=m.e.w)?x:m,null);
 const stepper=t=>{const n=nextEp(t),l=lastEp(t),id=esc(t.id);return`<div class="stp"><button class="ib" data-a="prev" data-id="${id}"${l?'':' disabled'} title="${l?'Undo '+sn(l):'Nothing to undo'}" aria-label="${l?'Mark '+sn(l)+' as unwatched':'No watched episode to undo'}">${ICON.back}</button><button class="ib pri" data-a="next" data-id="${id}"${n?'':' disabled'} title="${n?'Mark '+sn(n)+' watched':'No more aired episodes'}" aria-label="${n?'Mark '+sn(n)+' as watched':'No more aired episodes'}">${ICON.fwd}</button></div>`};
-const mcard=(t,ro,nd,x='')=>{const w=!ro&&t.status=='watched',id=esc(t.id);return`<div class="c"${ro||nd?'':` data-mid="${id}"`}${x}><div class="pw"><a class="p" href="#/t/${id}" tabindex="-1" aria-hidden="true">${img(t)}</a>${ro?'':`<button class="wk" data-a="mwatch" data-id="${id}" aria-pressed="${w}" aria-label="${w?'Watched, mark as unwatched':'Mark as watched'}" title="${w?'Watched, click to undo':'Mark as watched'}">${ICON.check}</button>`}</div><a class="ti" href="#/t/${id}">${esc(t.title)}</a>${rl(t)}</div>`};
+const mcard=(t,ro,nd,x='',pre='')=>{const w=!ro&&t.status=='watched',id=esc(t.id);return`<div class="c"${ro||nd?'':` data-mid="${id}"`}${x}><div class="pw">${pre}<a class="p" href="#/t/${id}" tabindex="-1" aria-hidden="true">${img(t)}</a>${ro?'':`<button class="wk" data-a="mwatch" data-id="${id}" aria-pressed="${w}" aria-label="${w?'Watched, mark as unwatched':'Mark as watched'}" title="${w?'Watched, click to undo':'Mark as watched'}">${ICON.check}</button>`}</div><a class="ti" href="#/t/${id}">${esc(t.title)}</a>${rl(t)}</div>`};
 const tvcard=t=>{const p=prog(t),id=esc(t.id);return`<div class="c"><div class="pw"><a class="p" href="#/t/${id}" tabindex="-1" aria-hidden="true">${img(t)}</a></div><a class="ti" href="#/t/${id}">${esc(t.title)}</a>${rl(t)}<div class="bar"><b style="width:${p.pct}%"></b></div><div class="m">${p.w} / ${p.n} episodes</div></div>`};
 const card=t=>t.type=='movie'?mcard(t,1):tvcard(t);
 const scard=t=>{const p=prog(t),l=lastEp(t),id=esc(t.id);return`<article class="sc" data-card="${id}"><a class="p" href="#/t/${id}" tabindex="-1" aria-hidden="true">${img(t)}</a><div class="si"><a class="ti" href="#/t/${id}">${esc(t.title)}</a>${rl(t)}<div class="m now">${l?sn(l):'Not started'}</div><div class="bar"><b style="width:${p.pct}%"></b></div><div class="m">${p.n?`${p.w} / ${p.n} episodes`:'No aired episodes yet'}</div>${stepper(t)}</div></article>`};
@@ -597,16 +619,26 @@ const colCount=()=>{if(!CC){CC=new Map();for(const t of lib.values())if(t.type==
  colOf=d=>d.belongs_to_collection&&d.belongs_to_collection.id?{id:d.belongs_to_collection.id,name:(d.belongs_to_collection.name||'Collection').trim()}:null,
  colName=n=>[...lib.values()].some(t=>colOn(t)&&t.col.name.trim().toLowerCase()==String(n).trim().toLowerCase()),
  colGrp=ms=>!!ms&&ms.length>0&&ms.every(colOn),
- gname=t=>t.type!='movie'?'':colOn(t)?t.col.name.trim():(t.group||'').trim();
-/* A film that joins a collection leaves any group of its own; a film fetched without collection data is looked up once. */
-async function colFix(){let n=0;for(const t of all())if(colOn(t)&&t.group){t.group='';delete t.gord;await save(t);n++}return n}
+ gname=t=>t.type!='movie'?'':colOn(t)?t.col.name.trim():(t.group||'').trim(),
+ OK=m=>colOn(m)?'cord':'gord';/* custom order of an official group lives in `cord`, so it never mixes with the order of a user group the film also has */
+/* Official collections are never written as groups. A film's collection is the TMDB {id,name} it carries, and membership is worked out at run time; a film's own `group` is never touched by it.
+   The only thing written: if a user group has the same name as an active collection, the user group is renamed "<name> (unofficial)" so the two never merge. Returns how many groups were renamed. */
+async function colFix(){const off=new Set(all().filter(colOn).map(t=>t.col.name.trim().toLowerCase()));if(!off.size)return 0;
+ const us=new Map();for(const t of all())if(t.type=='movie'&&t.group&&off.has(t.group.trim().toLowerCase())){const g=t.group.trim();(us.get(g)||us.set(g,[]).get(g)).push(t)}
+ let n=0;
+ for(const[g,ms] of us){if(ms.every(colOn))continue;
+  const taken=new Set([...groups().keys(),...off].map(x=>x.toLowerCase()));let to=g+' (unofficial)',k=2;while(taken.has(to.toLowerCase()))to=g+' (unofficial '+k+++')';
+  for(const m of ms)m.group=to;
+  for(const c of cur.values()){const x=c.items.indexOf('g:'+g);if(x>=0){c.items[x]='g:'+to;c.items=[...new Set(c.items)];await csave(c)}}
+  for(const m of ms)await save(m);n++}
+ return n}
 const CF=new Set();let CFR=false;
 async function colFill(){if(CFR)return;CFR=true;let ch=false;
  try{for(const t of all().filter(x=>x.type=='movie'&&x.col===undefined&&/^movie:\d+$/.test(x.id)&&!CF.has(x.id))){CF.add(t.id);
    const d=await prov().call('/movie/'+t.id.split(':')[1]),x=lib.get(t.id);if(x&&x.col===undefined){x.col=colOf(d);await save(x);ch=true}}}catch{}
  if(await colFix())ch=true;CFR=false;if(ch)render()}
 function groups(){const M=new Map();for(const t of all()){const n=gname(t);if(n)(M.get(n)||M.set(n,[]).get(n)).push(t)}return M}
-function gobj(name,ms){const cu=ms.some(m=>m.gord!=null),yr=(a,b)=>(a.year||9999)-(b.year||9999)||a.title.localeCompare(b.title);ms=[...ms].sort(cu?(a,b)=>(a.gord??1e9)-(b.gord??1e9)||yr(a,b):yr);
+function gobj(name,ms){const cu=ms.some(m=>m[OK(m)]!=null),yr=(a,b)=>(a.year||9999)-(b.year||9999)||a.title.localeCompare(b.title);ms=[...ms].sort(cu?(a,b)=>(a[OK(a)]??1e9)-(b[OK(b)]??1e9)||yr(a,b):yr);
  const avg=k=>{const v=ms.map(m=>m[k]).filter(Boolean);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0};
  return{id:'g:'+name,type:'group',title:name,movies:ms,year:Math.min(9999,...ms.map(m=>m.year||9999))%9999,rating:+avg('rating').toFixed(1),runtime:Math.round(avg('runtime')),
   stars:+avg('stars').toFixed(1),genres:[...new Set(ms.flatMap(m=>m.genres))],poster:(ms.find(m=>m.poster)||{}).poster||'',cast:[],directors:[],custom:cu}}
@@ -615,8 +647,13 @@ const gstep=g=>{const n=g.movies.find(m=>m.status!='watched'),l=lastM(g),id=esc(
  return`<div class="stp"><button class="ib" data-a="gprev" data-g="${id}"${l?'':' disabled'} title="${l?'Undo '+esc(l.title):'Nothing to undo'}" aria-label="${l?'Mark '+esc(l.title)+' as unwatched':'No watched movie to undo'}">${ICON.back}</button><button class="ib pri" data-a="gnext" data-g="${id}"${n?'':' disabled'} title="${n?'Mark '+esc(n.title)+' watched':'All movies watched'}" aria-label="${n?'Mark '+esc(n.title)+' as watched':'All movies watched'}">${ICON.fwd}</button></div>`};
 const gtiles=g=>g.movies.slice(0,4).map(m=>m.poster?`<img loading="lazy" alt="" src="${esc(m.poster)}">`:`<i>${esc(m.title)}</i>`).join('');
 const gcard=g=>{const p=prog(g),n=esc(g.title),href='#/g/'+encodeURIComponent(g.title);
- return`<div class="c" data-gname="${n}"><div class="pw"><a class="p gp" href="${href}" tabindex="-1" aria-hidden="true">${gtiles(g)}</a></div><a class="ti" href="${href}">${n}</a><div class="m rl ro"><span>${g.year||''}</span><span class="rr">${ir(g)}${g.stars?`<span class="pv">${ICON.user}<b>${sv(g.stars)}</b></span>`:''}</span></div>${p.pct==100?`<div class="m"><span>${p.n} movie${p.n==1?'':'s'}</span></div>`:`<div class="bar"><b style="width:${p.pct}%"></b></div><div class="m">${p.w}/${p.n} watched</div>`}</div>`};
+ return`<div class="c" data-gname="${n}"><div class="pw">${gxBtn(g,false)}<a class="p gp" href="${href}" tabindex="-1" aria-hidden="true">${gtiles(g)}</a></div><a class="ti" href="${href}">${n}</a><div class="m rl ro"><span>${g.year||''}</span><span class="rr">${ir(g)}${g.stars?`<span class="pv">${ICON.user}<b>${sv(g.stars)}</b></span>`:''}</span></div>${p.pct==100?`<div class="m"><span>${p.n} movie${p.n==1?'':'s'}</span></div>`:`<div class="bar"><b style="width:${p.pct}%"></b></div><div class="m">${p.w}/${p.n} watched</div>`}</div>`};
 
+/* Expand / collapse a group. To Watch and Catalog are drawn by the same builder (wlBody), so this is the only place it exists. Open groups are remembered in prefs.
+   Collapsed: the hover button is data-a="next" (arrow forward). Open: every film of the group is an ordinary film card and the same button is data-a="prev" (arrow back). */
+const gxOn=g=>!!pf('gx')[g.title],
+ gxBtn=(g,open)=>`<button class="ib gxb" data-a="${open?'prev':'next'}" data-g="${esc(g.title)}" aria-expanded="${open}" aria-label="${open?'Collapse':'Expand'} group ${esc(g.title)}" title="${open?'Collapse group':'Expand group'}">${open?ICON.back:ICON.fwd}</button>`,
+ gxOpen=g=>g.movies.map(m=>mcard(m,0,0,` data-gx="${esc(g.title)}"`,gxBtn(g,true))).join('');
 /* To Watch and Catalog share one builder; WK picks the page ('lib' = To Watch, 'cat' = Catalog). A group only moves to the Catalog once every movie in it is watched. */
 const inCat=t=>{const n=t.type=='movie'?gname(t):'';if(n){const ms=groups().get(n)||[];return ms.length>0&&ms.every(m=>m.status=='watched')}return st(t)=='watched'},home=w=>w?['Catalog','#/catalog']:['To Watch','#/watchlist'];
 let MENU=false,KEEPH=false,WK='lib';const FK=['genre','from','to','min','max','smin','smax'],fact=()=>FK.some(k=>pf(WK)[k]);
@@ -625,7 +662,7 @@ function wlBody(){const cat=WK=='cat',f=pf(WK),srt=cmp(f.sort||'title:1'),A=filt
  gr=[...new Set(A.filter(gname).map(gname))].map(n=>gobj(n,G.get(n))),
  sr=A.filter(t=>t.type=='tv').sort(srt),ser=sr.filter(t=>st(t)!='watched'),ws=sr.filter(t=>st(t)=='watched'),
  mo=A.filter(t=>t.type=='movie'&&!gname(t)).concat(gr).sort(srt),mv=mo.filter(t=>st(t)!='watched'),wd=mo.filter(t=>st(t)=='watched'),
- sc=t=>scard(t),mc=t=>t.type=='group'?gcard(t):mcard(t),
+ sc=t=>scard(t),mc=t=>t.type=='group'?gxOn(t)?gxOpen(t):gcard(t):mcard(t),
  sec=(k,l,L,h)=>{const c=!!pf('col')[k];return L.length?`<section><h2><button class="fb" data-a="sec" data-k="${k}" aria-expanded="${!c}">${l}<span class="m">${L.length}</span>${ICON.chev}</button></h2><div class="sbody"${c?' hidden':''}>${h}</div></section>`:''},
  out=cat?sec('ws','Watched Series',ws,`<div class="sg">${ws.map(t=>sc(t)).join('')}</div>`)+sec('wd','Watched Movies',wd,`<div class="g">${wd.map(mc).join('')}</div>`):sec('ser','Series in Progress',ser,`<div class="sg">${ser.map(t=>sc(t)).join('')}</div>`)+sec('mv','Movies to Watch',mv,`<div class="g">${mv.map(mc).join('')}</div>`);
  return out||(all().length&&(fact()||f.q)?'<p class="m">Nothing matches these filters.</p>':cat?'<p class="m">Your catalog is empty. Titles you finish watching appear here.</p>':'<p class="m">Nothing to watch yet. Use the search bar above to add a film or series.</p>')}
@@ -654,11 +691,17 @@ ${tv?`<div><button data-a="refresh" data-id="${esc(t.id)}">Refresh episodes</but
 
 function group(raw){let name;try{name=decodeURIComponent(raw)}catch{name=raw}const ms=groups().get(name);
  if(!ms)return'<p>That group is empty or does not exist. <a href="#/watchlist">Back to To Watch</a></p>';
- const g=gobj(name,ms),lk=colGrp(ms),p=prog(g),ys=g.movies.map(m=>m.year).filter(Boolean),a=Math.min(...ys),z=Math.max(...ys),yr=ys.length?a==z?''+a:a+'\u2013'+z:'';
+ const g=gobj(name,ms),lk=colGrp(ms),cid=lk&&ms.every(m=>m.col.id==ms[0].col.id)?String(ms[0].col.id):'',p=prog(g),ys=g.movies.map(m=>m.year).filter(Boolean),a=Math.min(...ys),z=Math.max(...ys),yr=ys.length?a==z?''+a:a+'\u2013'+z:'';
  return bc([home(p.pct==100),[name]])+`<div class="det" id="gdet"><div class="p gp">${gtiles(g)}</div><div id="ginfo"><h1><input class="hin" data-gr="${esc(name)}" value="${esc(name)}" aria-label="Group name" title="${lk?'Collection (from TMDB)':'Rename group'}"${lk?' readonly':''}></h1>
 <p class="m"><span>${p.n} movie${p.n>1?'s':''}</span>${yr?`<span>${yr}</span>`:''}${g.genres.length?`<span>${esc(g.genres.join(', '))}</span>`:''}</p>
 <div class="ed" data-card="${esc(g.id)}"><p class="big" style="margin:0">${p.w} / ${p.n} movies watched, ${p.pct}% complete</p><div class="bar"><b style="width:${p.pct}%"></b></div>
-<div><span class="m">Order</span><span class="acts"><button data-a="gorder" data-g="${esc(name)}" data-v="year" aria-pressed="${!g.custom}">Release year</button><button data-a="gorder" data-g="${esc(name)}" data-v="custom" aria-pressed="${g.custom}">Custom</button></span><span class="m">Drag a poster to reorder</span>${lk?'':`<button class="ml" data-a="ungroup" data-g="${esc(name)}">Ungroup movies</button>`}</div></div></div></div><h2>Movies in this group</h2><div class="g">${g.movies.map(t=>mcard(t,0,1,` data-rid="${esc(t.id)}"`)).join('')}</div>`}
+<div><span class="m">Order</span><span class="acts"><button data-a="gorder" data-g="${esc(name)}" data-v="year" aria-pressed="${!g.custom}">Release year</button><button data-a="gorder" data-g="${esc(name)}" data-v="custom" aria-pressed="${g.custom}">Custom</button></span><span class="m">Drag a poster to reorder</span>${lk?'':`<button class="ml" data-a="ungroup" data-g="${esc(name)}">Ungroup movies</button>`}</div>${cid?cvBar(cid):''}</div></div></div><h2>Movies in this group</h2>${gGrid(g,cid)}`}
+/* Official collection page: "See entire collection" loads the films the library does not have; they sit among the others, marked as missing. */
+const cvBar=cid=>{const on=COLV.has(cid),n=cmiss(cid).length;
+ return`<div><span class="acts">${on?(n?`<button data-a="coladd" data-k="${cid}" title="Add the ${n} missing film${n==1?'':'s'} to your library">Add all</button>`:'')+`<button data-a="colhide" data-k="${cid}">Hide</button>`:`<button data-a="colsee" data-k="${cid}">See entire collection</button>`}</span>${on?`<span class="m">${n?n+' film'+(n==1?' is':'s are')+' not in your library (dashed).':'Every film of this collection is in your library.'}</span>`:''}</div>`},
+ xcard=x=>`<div class="c cx"><div class="pw"><div class="p" aria-hidden="true">${x.poster?`<img loading="lazy" alt="" src="${esc(x.poster)}">`:`<i>${esc(x.title)}</i>`}</div><button class="wk cxa" data-a="add" data-id="${esc(x.id)}" aria-label="Add ${esc(x.title)} to your library" title="Add to your library">${ICON.plus}</button></div><span class="ti">${esc(x.title)}</span><div class="m rl ro"><span>${x.year||''}</span><span class="rr">${ir(x)}</span></div><div class="m cxn">Not in library</div></div>`,
+ gGrid=(g,cid)=>{const A=g.movies.map(m=>({m,h:mcard(m,0,1,` data-rid="${esc(m.id)}"`)})),B=cid?cmiss(cid).map(x=>({m:x,h:xcard(x)})):[],yr=(a,b)=>(a.m.year||9999)-(b.m.year||9999)||a.m.title.localeCompare(b.m.title);
+  return`<div class="g">${(g.custom?[...A,...B.sort(yr)]:[...A,...B].sort(yr)).map(x=>x.h).join('')}</div>`};
 
 function stats(){const ev=events(),f=pf('st'),A=all(),gt=f.gt||'all',n=r=>r.m.length+r.s.length;
  const F=new Map(),D=new Map(),grab=(M,p,t,k)=>{const r=M.get(p.id)||M.set(p.id,{...p,m:[],s:[]}).get(p.id);if(!r[k].includes(t))r[k].push(t)};
@@ -826,6 +869,10 @@ function render(){let[r,...a]=(location.hash.slice(2)||'watchlist').split('/');i
  document.querySelectorAll('nav a').forEach(x=>x.classList.toggle('on',x.dataset.r==(r=='c'?'curations':r)));{const o=document.querySelector('nav a.on'),l=document.getElementById('hl');if(l)l.textContent=o?o.textContent:''}
  try{app.innerHTML=V[r](a.join('/'))}catch(e){app.innerHTML='<p>'+esc(e.message)+'</p>'}kwBar();
  fitG();cuNav();if(fk)app.querySelector(fk)?.focus({preventScroll:true});colFill()}
+/* Open groups: a film whose previous film of the same group sits on the row above gets its clue on top instead of on the left. */
+function gxLayout(){const M=new Map();document.querySelectorAll('#wlbody .c[data-gx]').forEach(c=>{const k=c.dataset.gx;(M.get(k)||M.set(k,[]).get(k)).push(c)});
+ for(const L of M.values())L.forEach((c,i)=>c.toggleAttribute('data-gt',i>0&&c.offsetTop>L[i-1].offsetTop+4))}
+{let r=0;const go=()=>{cancelAnimationFrame(r);r=requestAnimationFrame(gxLayout)};new MutationObserver(go).observe($('#app'),{childList:true,subtree:true});addEventListener('resize',go)}
 /* Group page: the poster grid is sized to the height of the details beside it. */
 function fitG(){const d=$('#gdet'),i=$('#ginfo');if(!d||!i)return;d.style.gridTemplateColumns='';if(matchMedia('(max-width:680px)').matches)return;for(let k=0;k<3;k++)d.style.gridTemplateColumns=Math.max(110,Math.min(d.clientWidth*.4,Math.round(i.offsetHeight*2/3)))+'px 1fr'}
 const room=()=>{const m=$('main');m.classList.remove('rm');if(document.documentElement.scrollHeight>innerHeight)m.classList.add('rm')};new ResizeObserver(room).observe($('#app'));addEventListener('resize',room);
@@ -839,9 +886,11 @@ function paintS(){const el=$('#sres');if(!el)return;$('.sw').classList.toggle('b
  if(S.err)h=`<p class="m pd">${esc(S.msg)}${/API key/.test(S.msg)?setb:''}</p>`;
  else if(!S.q)h=`<p class="m pd">Start typing to search films and series.</p>`;
  else if(S.res.length)h=S.res.map(sitem).join('');
- else if(!S.busy)h=`<p class="m pd">No films or series found for \u201c${esc(S.q)}\u201d.</p>`;
+ else if(!S.busy)h=`<p class="m pd">No films, series or collections found for \u201c${esc(S.q)}\u201d.</p>`;
  el.innerHTML=h;el.classList.toggle('stale',S.busy&&S.res.length>0)}
-const sitem=r=>{const il=lib.has(r.id)?r.id:DUP.get(r.id),id=esc(r.id);
+const scol=r=>{const cid=r.id.slice(4),n=all().filter(t=>t.col&&t.col.id==cid).length,busy=ADD.has(r.id),id=esc(r.id);
+ return`<div class="res"><div class="p">${r.poster?`<img loading="lazy" alt="" src="${esc(r.poster)}">`:''}</div><div><div class="ti">${esc(r.title)}</div><div class="m"><span class="tag">Collection</span>${n?`<span>${n} already in library</span>`:''}</div>${r.synopsis?`<p class="cl">${esc(r.synopsis)}</p>`:''}</div><button data-a="addcol" data-id="${id}"${busy?' disabled':''} aria-label="Add every film of ${esc(r.title)} to your library">${busy?'Adding\u2026':'Add all'}</button></div>`};
+const sitem=r=>{if(r.type=='collection')return scol(r);const il=lib.has(r.id)?r.id:DUP.get(r.id),id=esc(r.id);
  return`<div class="res"><div class="p">${r.poster?`<img loading="lazy" alt="" src="${esc(r.poster)}">`:''}</div><div><div class="ti">${esc(r.title)}</div><div class="m"><span class="tag${r.type=='tv'?' tv':''}">${r.type=='tv'?'Series':'Film'}</span>${r.year?`<span>${r.year}</span>`:''}${r.rating?`<span title="TMDB rating">\u2605 ${r.rating}</span>`:''}</div>${r.synopsis?`<p class="cl">${esc(r.synopsis)}</p>`:''}</div>${il?`<a class="m" href="#/t/${esc(il)}">In library</a>`:`<button data-a="add" data-id="${id}"${ADD.has(r.id)?' disabled':''} aria-label="Add ${esc(r.title)} to your library">${ADD.has(r.id)?'Adding\u2026':'Add'}</button>`}</div>`};
 function onQ(v){const q=v.trim(),key=q.toLowerCase().replace(/\s+/g,' '),my=++SR.seq;S.q=q;S.err=false;clearTimeout(SR.tm);SR.ac?.abort();SR.fl=null;
  if(!q){Object.assign(S,{res:[],msg:'',busy:false});return paintS()}
@@ -894,6 +943,11 @@ document.addEventListener('click',async e=>{if(MENU&&!e.target.closest('.sw2'))c
  if(a=='xopen')return xOpen();if(a=='xno')return xBusy||$('#xdlg').close();if(a=='xgo')return xDelete();
  if(a=='export')return xExport();
  if(a=='add')return add(id);
+ if(a=='addcol')return addCol(id);
+ if((a=='next'||a=='prev')&&gn!=null){const m=pf('gx');if(a=='next')m[gn]=1;else delete m[gn];SV('prefs',P);const w=$('#wlbody');return w?void(w.innerHTML=wlBody()):render()}
+ if(a=='colsee'){b.disabled=true;b.textContent='Loading\u2026';try{await colLoad(k);COLV.add(k);render()}catch(x){toast(x.message);b.disabled=false;b.textContent='See entire collection'}return}
+ if(a=='colhide'){COLV.delete(k);return render()}
+ if(a=='coladd'){const c=CPART.get(k);return c&&addMany(cmiss(k).map(x=>x.id),c.name)}
  if(a=='sec'){const c=pf('col');c[k]=!c[k];SV('prefs',P);b.setAttribute('aria-expanded',!c[k]);b.closest('section').querySelector('.sbody').hidden=!!c[k];return}
  if(a=='fold'){const A=$('#app'),y=scrollY;KEEPH=true;A.style.minHeight=A.offsetHeight+'px';OP.has(k)?OP.delete(k):OP.add(k);render();return scrollTo(0,y)}
  if(a=='gcancel')return $('#gdlg').close();
@@ -901,7 +955,7 @@ document.addEventListener('click',async e=>{if(MENU&&!e.target.closest('.sw2'))c
   if(colName(to)){toast('That name belongs to a collection. Pick another name.');return $('#gname').focus()}
   for(const x of GP){const m=lib.get(x);if(m&&!colOn(m)){m.group=to;delete m.gord;await save(m)}}$('#gdlg').close();render();return toast('Grouped under \u201c'+to+'\u201d.')}
  if(a=='gorder'){const ms=[...lib.values()].filter(x=>gname(x)==gn);if(!ms.length)return;const g=gobj(gn,ms);
-  if(v=='custom'){if(g.custom)return;for(const[n,m]of g.movies.entries()){m.gord=n;await save(m)}}else{if(!g.custom)return;for(const m of ms){delete m.gord;await save(m)}}
+  if(v=='custom'){if(g.custom)return;for(const[n,m]of g.movies.entries()){m[OK(m)]=n;await save(m)}}else{if(!g.custom)return;for(const m of ms){delete m[OK(m)];await save(m)}}
   return render()}
  if(a=='gnext'||a=='gprev'||a=='ungroup'){const ms=[...lib.values()].filter(x=>gname(x)==gn);if(!ms.length)return;const g=gobj(gn,ms);
   if(a=='ungroup'){if(colGrp(ms))return;if(confirm('Ungroup the movies in "'+gn+'"? The movies stay in your library.')){for(const c of cur.values()){const x=c.items.indexOf('g:'+gn);if(x>=0){c.items.splice(x,1,...g.movies.map(m=>m.id).filter(y=>!c.items.includes(y)));await csave(c)}}for(const m of ms){m.group='';delete m.gord;await save(m)}location.hash='#/watchlist'}return}
@@ -966,7 +1020,7 @@ async function dragEnd(cancel){clearTimeout(DR.lp);DR.armed=false;if(!DR.on)retu
  if(DR.re){DR.re=false;DR.ln.remove();const rid=c.dataset.rid,ids=[...document.querySelectorAll('.c[data-rid]')].map(x=>x.dataset.rid),fi=ids.indexOf(rid),i=DR.ins;
   if(cancel||i==null||i==fi||i==fi+1){const h=c.querySelector('.p').getBoundingClientRect();await fin(anim(g,[from,{left:h.left+'px',top:h.top+'px',transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'}),0);g.remove();c.classList.remove('lift');return}
   await fin(anim(g,[{opacity:1,transform:cur},{opacity:0,transform:'scale(.9)'}],{duration:160,fill:'forwards'}),0);g.remove();c.classList.remove('lift');
-  ids.splice(fi,1);ids.splice(i>fi?i-1:i,0,rid);for(let k=0;k<ids.length;k++){const m=lib.get(ids[k]);if(m){m.gord=k;await save(m)}}render();toast('Order set to Custom.');return}
+  ids.splice(fi,1);ids.splice(i>fi?i-1:i,0,rid);for(let k=0;k<ids.length;k++){const m=lib.get(ids[k]);if(m){m[OK(m)]=k;await save(m)}}render();toast('Order set to Custom.');return}
  if(!t){const h=c.querySelector('.p').getBoundingClientRect();document.querySelectorAll('.dt').forEach(x=>x.classList.remove('dt'));
   await fin(anim(g,[from,{left:h.left+'px',top:h.top+'px',transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'}),0);g.remove();c.classList.remove('lift');return}
  const tp=t.querySelector('.p'),r=tp.getBoundingClientRect();
@@ -1017,7 +1071,7 @@ $('#sic').innerHTML=ICON.search;$('[data-a=closesearch]').innerHTML=ICON.x;$('#c
    1. Delete the old notes in UPD.n and write only the changes made since the last version, as short plain sentences.
    2. Change UPD.v to a new value (e.g. the date, add .2 for a second change on the same day), otherwise the popup will not show again.
    Do not add a changelog anywhere else. */
-const UPD={v:'2026-12-13.1',n:['<b>Collections.</b> Films from the same TMDB collection (for example a trilogy) now group themselves as soon as two or more of them are in your library. They use the same group pages and posters, but cannot be renamed, ungrouped or added to another group.','A film that is the only one of its collection can still be grouped freely. When a second film of its collection arrives, it leaves its own group and joins the collection.','Films without a TMDB collection can be grouped as before.']};
+const UPD={v:'2026-12-13.2',n:['<b>Collections never merge with your groups.</b> If a group of yours has the same name as an official collection, yours now ends in (unofficial). Collections are worked out on the fly and are no longer written into your films.','<b>Open a group.</b> In To Watch and Catalog, hover a group and use the arrow to show its films as normal cards, marked by a line on their left (or on top when the group continues from the row above). The arrow back closes it.','<b>Search finds whole collections.</b> Add all films of a collection at once.','<b>See entire collection.</b> On a collection page, load the films you do not have (dashed), then Add all or Hide.']};
 function showUpd(){$('#ulist').innerHTML=UPD.n.map(x=>'<li>'+x+'</li>').join('');localStorage.cjupd=UPD.v;$('#udlg').showModal()}
 setTimeout(()=>{const k=localStorage.cjupd;if(k!=UPD.v&&(k||LS('key','')))showUpd();else if(!k)localStorage.cjupd=UPD.v},700);
 function xExport(code){const u=URL.createObjectURL(new Blob([JSON.stringify({app:'cinema-journal',version:2,...(code?{syncCode:code}:{}),titles:all(),curations:[...cur.values()],settings:{tmdbKey:LS('key',''),openIn:LS('openin',[]),slugMap:LS('slugmap','&:amp'),theme:localStorage.th||document.documentElement.dataset.t,prefs:P}},null,1)],{type:'application/json'})),x=document.createElement('a');x.href=u;x.download='cinema-journal-'+T0+'.json';x.click();URL.revokeObjectURL(u)}
