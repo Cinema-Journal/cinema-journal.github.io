@@ -756,6 +756,7 @@ function oiSrv(){let L=LS('openin',[]);const mg=u=>String(u||'').replace(/\$ID\b
 function oiBtn(t){const tv=t.type=='tv',L=oiSrv().map((q,i)=>[i+1,tv?q.tv:q.movie]).filter(x=>x[1]);
  if(!L.length)return'<button data-a="settings" title="Add servers in Settings">Servers\u2026</button>';
  return L.map(([n,tpl])=>`<a class="btn srv" target="_blank" rel="noopener" href="${esc(oiUrl(tpl,t))}">Server ${n}</a>`).join('')}
+const paintSet=()=>{$('#key').value=LS('key','');oiList();syUI()};
 function oiList(){$('#oil').innerHTML=oiSrv().map((q,i)=>`<div class="oir"><b style="grid-column:1/-1">Server ${i+1}</b><label style="grid-column:1/-1">Movie URL<br><input data-oi="${i}" data-f="movie" value="${esc(q.movie)}" placeholder="Movie URL, e.g. www.example.com/movie/$IMDB" aria-label="Server ${i+1} movie URL" spellcheck="false"></label><label style="grid-column:1/-1">Series URL<br><input data-oi="${i}" data-f="tv" value="${esc(q.tv)}" placeholder="Series URL, e.g. www.example.com/tv/$IMDB/$SEASON/$EPISODE" aria-label="Server ${i+1} series URL" spellcheck="false"></label></div>`).join('')}
 $('#dlg').addEventListener('close',()=>render());{const d=$('#dlg'),out=e=>{const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};let dn;d.addEventListener('mousedown',e=>dn=out(e));d.addEventListener('click',e=>{if(dn&&out(e))d.close()})}
 document.addEventListener('click',e=>document.querySelectorAll('details.oi[open]').forEach(d=>{if(!d.contains(e.target))d.open=false}));
@@ -826,8 +827,8 @@ document.addEventListener('click',async e=>{if(MENU&&!e.target.closest('.sw2'))c
  if(a=='syforgot'){const f=$('#syfg'),o=f.hidden;f.hidden=!o;b.setAttribute('aria-expanded',o);if(o)$('#syfgt').focus();return}if(a=='syforgotsend')return syForgotSend();
  if(a=='sycreate'){const L=syNorm(LS('cjlast',''));return L&&syOk(L)&&lib.size+cur.size?syJoin(L,true,true):syJoin(syGen(),true)}if(a=='syjoin')return syJoin($('#syin').value,false);if(a=='sycopy')return syCopy(syFmt(SY.code),'Code copied.');if(a=='sylink')return syCopy(syLink(),'Link copied.');if(a=='syqr')return syQR();if(a=='systop')return syStop();
  if(a=='symerge'||a=='sybrowser'||a=='sycloud')return syPick(a.slice(2));if(a=='sycancel')return $('#sydlg').close();if(a=='sydismiss'){localStorage.cjwd=Date.now();return syBar()}
- if(a=='sysetup'){closeS();$('#key').value=LS('key','');oiList();syUI();$('#dlg').showModal();return $('#sysec').scrollIntoView({block:'start'})}
- if(a=='settings'){closeS();$('#key').value=LS('key','');oiList();syUI();return $('#dlg').showModal()}
+ if(a=='sysetup'){closeS();paintSet();$('#dlg').showModal();return $('#sysec').scrollIntoView({block:'start'})}
+ if(a=='settings'){closeS();paintSet();return $('#dlg').showModal()}
  if(a=='theme'){const n=document.documentElement.dataset.t=='dark'?'light':'dark';document.documentElement.dataset.t=localStorage.th=n;return}
  if(a=='menu'){MENU=!MENU;return render()}
  if(a=='clearf'){for(const k of FK)delete pf(WK)[k];SV('prefs',P);return render()}
@@ -878,7 +879,7 @@ document.addEventListener('change',async e=>{const el=e.target;
   for(const m of groups().get(old)||[]){m.group=to;await save(m)}for(const c of cur.values()){const x=c.items.indexOf('g:'+old);if(x>=0){c.items[x]='g:'+to;c.items=[...new Set(c.items)];await csave(c)}}location.hash='#/g/'+encodeURIComponent(to);return}
  if(el.id=='key')return okKey(el);
  if(el.dataset.oi!=null){const L=oiSrv();if(L[+el.dataset.oi]){L[+el.dataset.oi][el.dataset.f]=el.value.trim();SV('openin',L)}return}
- if(el.id=='imp'){try{const D=JSON.parse(await el.files[0].text()),X=D.settings,L=[...D.titles,...D.curations];SV('key',X.tmdbKey);SV('openin',X.openIn);document.documentElement.dataset.t=localStorage.th=X.theme;P=X.prefs;SV('prefs',P);let n=0;for(const t of L)if(t&&t.type=='curation'&&t.id&&t.title&&Array.isArray(t.items)){if(!cur.has(t.id)){await csave(t);n++}}else if(t&&t.id&&t.title&&t.type&&!lib.has(t.id)){await save(t);n++}toast(n+' titles imported.');render()}catch{toast('That file is not a library export.')}el.value=''}});
+ if(el.id=='imp'){try{const D=JSON.parse(await el.files[0].text()),X=D.settings||{},L=[...D.titles,...D.curations];if(X.tmdbKey)SV('key',X.tmdbKey);if(Array.isArray(X.openIn))SV('openin',X.openIn);if(X.theme)document.documentElement.dataset.t=localStorage.th=X.theme;if(X.prefs&&typeof X.prefs=='object'){P=X.prefs;SV('prefs',P)}let n=0;for(const t of L)if(t&&t.type=='curation'&&t.id&&t.title&&Array.isArray(t.items)){if(!cur.has(t.id)){await csave(t);n++}}else if(t&&t.id&&t.title&&t.type&&!lib.has(t.id)){await save(t);n++}toast(n+' titles imported.');paintSet();render()}catch{toast('That file is not a library export.')}el.value=''}});
 
 /* Drag a movie onto another movie or a group to group them. Pointer based, so the lifted poster can tilt and scale. */
 let GP=[];const DR={on:false,armed:false},clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),HIT='.c[data-mid],.c[data-gname]',DRG='.c[data-mid],.c[data-rid]';
