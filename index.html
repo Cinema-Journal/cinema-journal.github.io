@@ -10,7 +10,7 @@
 :root{--bg:#f4eee2;--pap:#eae1ce;--ink:#2b2621;--mut:#7b6f61;--ln:#d8cdb7;--acc:#6a1b2b;--sh:0 1px 2px #2b262122,0 8px 18px -10px #2b262166;color-scheme:light}
 :root[data-t=dark]{--bg:#15110e;--pap:#201a15;--ink:#e9e0d0;--mut:#a09482;--ln:#352b21;--acc:#c4626f;--sh:0 1px 2px #0008,0 10px 24px -10px #000;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 'EB Garamond',Garamond,Georgia,serif}
+body{transition:padding-bottom .3s cubic-bezier(.22,.8,.3,1);margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 'EB Garamond',Garamond,Georgia,serif}
 a{color:inherit;text-decoration-color:var(--ln);text-underline-offset:3px}a:hover{color:var(--acc)}
 h1,h2,h3,.ti,.big{font-family:'Cormorant Garamond','EB Garamond',Georgia,serif;font-weight:600;line-height:1.1;letter-spacing:-.01em}
 h1{font-size:2.6rem;margin:1.2rem 0 1rem}h2{font-size:1.7rem;margin:3rem 0 1.1rem;padding-top:1rem;border-top:1px solid var(--ln)}h3{font-size:1.2rem;margin:1.6rem 0 .3rem;font-style:italic;font-weight:500}
@@ -43,7 +43,11 @@ details{border-bottom:1px solid var(--ln)}summary{cursor:pointer;padding:.9rem 0
 .res{display:grid;grid-template-columns:64px 1fr auto;gap:1.2rem;padding:1rem 0;border-bottom:1px solid var(--ln);align-items:start}.res .p{box-shadow:none}.res p{margin:.3rem 0 0;font-size:.95rem}
 .fc{display:grid;grid-template-columns:48px 1fr auto;gap:1.1rem;padding:.9rem 0;border-bottom:1px solid var(--ln);align-items:center;list-style:none}.fc .p{aspect-ratio:3/4;box-shadow:none}.fc .big{font-size:2rem}.fc .m{margin:0}
 .bars{display:grid;grid-template-columns:5rem 1fr 2rem;gap:.5rem 1rem;align-items:center;max-width:640px}.stat{display:flex;gap:3rem;flex-wrap:wrap}.stat .big{font-size:2.2rem;margin:0}
-dialog{background:var(--bg);color:var(--ink);border:1px solid var(--ln);max-width:520px;padding:1.6rem}dialog::backdrop{background:#0008}dialog,dialog *{overscroll-behavior:contain}html{scrollbar-gutter:stable}html:has(dialog:modal){overflow:hidden}
+dialog{background:var(--bg);color:var(--ink);border:1px solid var(--ln);max-width:520px;padding:1.6rem}dialog::backdrop{background:#0000;transition:background-color .25s ease,overlay .25s allow-discrete,display .25s allow-discrete}dialog[open]::backdrop{background:#0008}
+/* Popup (dialog) animation: fade + small rise on open, quicker fade on close. Pure CSS, applies to every dialog; browsers without discrete-transition support just show/hide instantly. */
+dialog{opacity:0;transform:translateY(12px) scale(.98);transition:opacity .16s ease-in,transform .16s ease-in,overlay .16s allow-discrete,display .16s allow-discrete}
+dialog[open]{opacity:1;transform:none;transition:opacity .26s ease-out,transform .3s cubic-bezier(.22,.8,.3,1),overlay .3s allow-discrete,display .3s allow-discrete}
+@starting-style{dialog[open]{opacity:0;transform:translateY(12px) scale(.98)}dialog[open]::backdrop{background:#0000}}dialog,dialog *{overscroll-behavior:contain}html{scrollbar-gutter:stable}html:has(dialog:modal){overflow:hidden}
 code{font:.8rem/1.4 ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-style:normal;color:var(--acc);background:var(--pap);border:1px solid var(--ln);border-radius:3px;padding:.05em .4em;white-space:nowrap}
 .ph{display:grid;grid-template-columns:max-content 1fr;gap:.45rem .9rem;align-items:baseline;margin:.5rem 0 0;font-size:.92rem;color:var(--mut)}.ph dt,.ph dd{margin:0}.ph dd{font-style:italic}
 #toast{position:fixed;left:50%;bottom:1.4rem;transform:translate(-50%,2rem);background:var(--ink);color:var(--bg);padding:.5rem 1.2rem;border-radius:2px;opacity:0;transition:.3s;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}
@@ -61,7 +65,10 @@ button:disabled{opacity:.35;cursor:default}button:disabled:hover{border-color:va
 .sw2{position:relative}.sortbtn{display:inline-flex;align-items:center;gap:.4rem;border:0;color:var(--mut);padding:.2rem .4rem}
 .sortbtn:hover,.sortbtn[aria-expanded=true]{color:var(--acc)}.sortbtn svg{width:1.1rem;height:1.1rem}
 .dot{width:6px;height:6px;border-radius:50%;background:var(--acc)}.dot[hidden]{display:none}
-.menu{position:absolute;right:0;top:calc(100% + .4rem);z-index:30;width:min(360px,92vw);background:var(--bg);border:1px solid var(--ln);border-radius:2px;box-shadow:var(--sh);padding:1rem 1.1rem;font-size:.95rem;animation:o .15s}
+.menu{position:absolute;right:0;top:calc(100% + .4rem);z-index:30;width:min(360px,92vw);background:var(--bg);border:1px solid var(--ln);border-radius:2px;box-shadow:var(--sh);padding:1rem 1.1rem;font-size:.95rem}
+.menu.in{animation:mpop .2s cubic-bezier(.22,.8,.3,1)}.menu.out{animation:mpop .14s ease-in reverse forwards;pointer-events:none}@keyframes mpop{from{opacity:0;transform:translateY(-6px)}}
+.sw{animation:swp .26s cubic-bezier(.22,.8,.3,1)}@keyframes swp{from{opacity:0;transform:translateY(6px)}}
+.sw .bar b{transform-origin:left;animation:bgrow .5s cubic-bezier(.22,.8,.3,1)}@keyframes bgrow{from{transform:scaleX(0)}}
 .mh{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin:.1rem 0 .4rem}.mh:not(:first-child){margin-top:1.1rem}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:.1rem .8rem}
 .opt{border:0;text-align:left;padding:.2rem 0;color:var(--mut);display:flex;align-items:center}.opt:hover{color:var(--ink)}
@@ -254,11 +261,14 @@ input,select{font-size:max(16px,.95rem)}
 header{flex-wrap:nowrap;align-items:center;gap:.3rem .5rem;padding-left:max(.9rem,env(safe-area-inset-left));padding-right:max(.9rem,env(safe-area-inset-right))}
 .hb{display:inline-grid;place-items:center;flex:none;width:2.5rem;height:2.5rem;margin-left:-.5rem;padding:0;border:0;border-radius:50%;color:var(--ink)}
 .hb:hover,header.open .hb{color:var(--acc);background:var(--pap)}.hb svg{width:1.4rem;height:1.4rem}
-.hb .x,header.open .hb .m3{display:none}header.open .hb .x{display:block}
+.hb .m3,.hb .x{grid-area:1/1;transition:opacity .2s,transform .28s cubic-bezier(.22,.8,.3,1)}.hb .x{opacity:0;transform:rotate(-90deg) scale(.6)}header.open .hb .m3{opacity:0;transform:rotate(90deg) scale(.6)}header.open .hb .x{opacity:1;transform:none}
 .hl{display:block;flex:1;min-width:0;font:600 1.25rem/1 'Cormorant Garamond','EB Garamond',Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hc{margin-left:0}
 nav{display:none;position:absolute;top:100%;left:0;right:0;flex:none;flex-direction:column;gap:0;background:var(--bg);border-bottom:1px solid var(--ln);box-shadow:0 20px 28px -18px #000b;padding:.2rem max(.9rem,env(safe-area-inset-right)) .6rem max(.9rem,env(safe-area-inset-left));max-height:calc(100dvh - 3.6rem);overflow:auto;font-size:1.1rem}
-header.open nav{display:flex;animation:o .15s}
+header.open nav{display:flex}
+nav{opacity:0;transform:translateY(-8px);transition:opacity .15s ease-in,transform .15s ease-in,display .15s allow-discrete}
+header.open nav{opacity:1;transform:none;transition:opacity .22s ease-out,transform .26s cubic-bezier(.22,.8,.3,1),display .26s allow-discrete}
+@starting-style{header.open nav{opacity:0;transform:translateY(-8px)}}
 nav>a,.nv>a{display:block;padding:.75rem .1rem;border-bottom:1px solid var(--ln)}
 nav a.on{color:var(--acc);border-color:var(--ln)}
 .nv{display:block}
@@ -283,9 +293,6 @@ dialog form[method=dialog]>button{width:100%}button:disabled{opacity:.45;cursor:
 @media(pointer:coarse){button,.btn,summary,.hb{touch-action:manipulation}}
 .tl{display:inline-flex;align-items:center;gap:.4rem;text-decoration:none}.tl svg{width:1rem;height:1rem;color:var(--mut);transition:color .2s}.tl:hover svg{color:var(--acc)}
 #syw{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem;max-width:1120px;margin:0 auto;padding:.55rem 1.5rem;font-size:.92rem;color:var(--mut);border-bottom:1px solid var(--ln)}#syw[hidden]{display:none}.swb{display:flex;gap:.5rem}
-#syw.syi{animation:sywin .24s ease-out;overflow:hidden}#syw.syo{animation:sywout .2s ease-in forwards;overflow:hidden}
-@keyframes sywin{from{opacity:0;max-height:0;padding-top:0;padding-bottom:0;transform:translateY(-6px)}to{opacity:1;max-height:14rem;padding-top:.55rem;padding-bottom:.55rem;transform:none}}
-@keyframes sywout{from{opacity:1;max-height:14rem;padding-top:.55rem;padding-bottom:.55rem;transform:none}to{opacity:0;max-height:0;padding-top:0;padding-bottom:0;transform:translateY(-6px)}}
 #sysec [hidden]{display:none!important}
 .sycode{display:block;font:600 1.05rem/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;padding:.6rem .8rem;border:1px solid var(--ln);border-radius:.4rem;background:var(--pap);user-select:all;word-break:break-all}
 .syj{display:flex;gap:.5rem;margin-top:.6rem}.syj input{flex:1;min-width:0}
@@ -347,7 +354,18 @@ a.pri:hover,a.pri:focus-visible{color:var(--bg)}
 const $=s=>document.querySelector(s),T0=new Date().toISOString().slice(0,10),all=()=>[...lib.values()];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},SV=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}if(k=='key')try{kwBar()}catch{}if(k=='key'||k=='openin')try{syQueue('_settings')}catch{}};
-function kwBar(){const b=document.getElementById('kw');if(!b)return;const on=!LS('key','');b.hidden=!on;document.body.style.paddingBottom=on?b.offsetHeight+'px':''}
+/* Notification bars (not toasts): one helper slides them in and out. kind 'down' = in-flow bar that grows/shrinks (height, padding, fade); kind 'up' = fixed bottom bar that slides from the edge. Skipped with reduced motion. */
+function nTog(el,on,kind){
+ if(on===(!el.hidden&&!el._c))return;
+ if(el._a){el._a.cancel();el._a=null}
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches||!el.animate){el.hidden=!on;el._c=false;return}
+ el._c=!on;el.hidden=false;
+ let full,zero;
+ if(kind=='up'){full={transform:'none',opacity:1};zero={transform:'translateY(100%)',opacity:0}}
+ else{const cs=getComputedStyle(el);full={height:el.offsetHeight+'px',paddingTop:cs.paddingTop,paddingBottom:cs.paddingBottom,borderBottomWidth:cs.borderBottomWidth,opacity:1};zero={height:'0px',paddingTop:'0px',paddingBottom:'0px',borderBottomWidth:'0px',opacity:0};el.style.overflow='hidden'}
+ const a=el._a=el.animate(on?[zero,full]:[full,zero],{duration:on?320:240,easing:on?'cubic-bezier(.22,.8,.3,1)':'cubic-bezier(.4,0,.6,1)',fill:on?'none':'forwards'});
+ a.onfinish=()=>{el._a=null;el.style.overflow='';if(!on){el.hidden=true;el._c=false;a.cancel()}}}
+function kwBar(){const b=document.getElementById('kw');if(!b)return;const on=!LS('key','');nTog(b,on,'up');document.body.style.paddingBottom=on?b.offsetHeight+'px':''}
 addEventListener('resize',()=>kwBar());
 /* A key that TMDB does not accept is deleted, so the shared-key footer comes back and nobody is left on a dead key. */
 function dropKey(m){SV('key','');const e=document.getElementById('key');if(e){e.value='';delete e.dataset.bad;e.setCustomValidity('')}if(m)toast(m)}
@@ -470,11 +488,9 @@ async function syQR(){const box=$('#syqr');if(box.innerHTML){box.innerHTML='';re
  catch{box.textContent='Could not load the QR code. Use Copy link instead.'}}
 function syBar(){const b=$('#syw');if(!b)return;let m='';
  if(syOn()){if(!SY.code){if(!localStorage.cjwn&&(cur.size>=1||lib.size>=10)&&Date.now()-(+localStorage.cjwd||0)>2*864e5)m='warn'}else if(SY.st=='error')m='err'}
- const shown=!b.hidden&&!b.classList.contains('syo'),rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
- if(!m){if(shown){clearTimeout(b._t);if(rm)b.hidden=true;else{b.classList.remove('syi');b.classList.add('syo');b._t=setTimeout(()=>{b.hidden=true;b.classList.remove('syo')},220)}}return}
- if(!shown){clearTimeout(b._t);b.classList.remove('syo','syi');b.hidden=false;if(!rm){void b.offsetWidth;b.classList.add('syi');b._t=setTimeout(()=>b.classList.remove('syi'),260)}}
- $('#sywt').textContent=m=='warn'?'Your library isn’t synced. If you clear your browser data or cache, you’ll lose your curations, movies and everything else. Set up sync to keep a backup.':'Sync is not working ('+syErr()+'). Your changes are still saved in this browser.';
- $('#sywb').hidden=$('#sywx').hidden=$('#sywn').hidden=m!='warn'}
+ if(m){$('#sywt').textContent=m=='warn'?'Your library isn’t synced. If you clear your browser data or cache, you’ll lose your curations, movies and everything else. Set up sync to keep a backup.':'Sync is not working ('+syErr()+'). Your changes are still saved in this browser.';
+  $('#sywb').hidden=$('#sywx').hidden=$('#sywn').hidden=m!='warn'}
+ nTog(b,!!m,'down')}
 const XB='<button class="dng" data-a="xopen">Delete account…</button>';
 function syUI(){const sec=$('#sysec');if(sec)sec.hidden=!syOn();const xf=$('#xfb');if(xf)xf.hidden=syOn();syBar();
  const i=$('#syinfo'),a=$('#syacts'),j=$('#syjoin'),c=$('#sycode');if(!i||!syOn())return;
@@ -646,7 +662,7 @@ function stats(){const ev=events(),f=pf('st'),A=all(),gt=f.gt||'all',n=r=>r.m.le
 ${fold('stats:faces',"Faces I've seen the most",faces,rowF,'Nothing watched yet.')}
 ${fold('stats:dirs','Most watched directors',dirs,rowD,'No watched films yet.')}
 <h2>Favorite decades</h2>${dr.length?bars(dr):'<p class="m">No watched films yet.</p>'}
-<h2>Genre breakdown</h2>${tabs('st','gt',gt,[['all','All'],['movie','Films'],['tv','Series']])}${gl.length?`<div class="bars gb">${gl.map(([g,T])=>{const k='stats:g:'+g,o=OP.has(k);return`<button class="gl" data-a="fold" data-k="${esc(k)}" aria-expanded="${o}">${esc(g)}${ICON.chev}</button><div class="bar"><b style="width:${100*T.length/gx}%"></b></div><span class="m">${T.length}</span>${o?`<p class="m gt">${[...T].sort((a,b)=>a.title.localeCompare(b.title)).map(tl).join(', ')}</p>`:''}`}).join('')}</div>`:'<p class="m">Nothing watched yet.</p>'}`}
+<h2>Genre breakdown</h2>${tabs('st','gt',gt,[['all','All'],['movie','Films'],['tv','Series']])}<div id="gbw">${gl.length?`<div class="bars gb">${gl.map(([g,T])=>{const k='stats:g:'+g,o=OP.has(k);return`<button class="gl" data-a="fold" data-k="${esc(k)}" aria-expanded="${o}">${esc(g)}${ICON.chev}</button><div class="bar"><b style="width:${100*T.length/gx}%"></b></div><span class="m">${T.length}</span>${o?`<p class="m gt">${[...T].sort((a,b)=>a.title.localeCompare(b.title)).map(tl).join(', ')}</p>`:''}`}).join('')}</div>`:'<p class="m">Nothing watched yet.</p>'}</div>`}
 
 /* ---------- Curations ----------
    A curation is an ordered path through titles and groups, kept as a record (type 'curation') in the same IndexedDB store.
@@ -826,8 +842,19 @@ function flash(id,from){if(RM.matches)return;document.querySelectorAll('[data-ca
  n&&n.animate([{opacity:.2,transform:'translateY(5px)',color:'var(--acc)'},{opacity:1,transform:'none'}],{duration:350,easing:'ease-out'})})}
 
 /* Interactions */
-const setp=(el,v)=>{const[s,k]=el.dataset.set.split('.');if(s=='st'&&k=='gt'){const a=$('#app');KEEPH=true;a.style.minHeight=a.offsetHeight+'px'}pf(s)[k]=v;SV('prefs',P);render()};
-const closeMenu=f=>{if(!MENU)return;MENU=false;$('.menu')?.remove();const b=$('.sortbtn');b?.setAttribute('aria-expanded','false');if(f)b?.focus()};
+/* In-place updates: change only what changed (no full re-render), so open menus keep their state and the changed part can animate. */
+function swap(el,html){el.innerHTML=html;el.classList.remove('sw');void el.offsetWidth;el.classList.add('sw')}
+function gbSwap(v){document.querySelectorAll('.tabs button[data-set="st.gt"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==v));const t=document.createElement('div');t.innerHTML=stats();const n=t.querySelector('#gbw');if(!n)return render();swap($('#gbw'),n.innerHTML)}
+function menuSync(reset){const dot=$('.sortbtn .dot');if(dot)dot.hidden=!fact();const m=$('.menu:not(.out)');if(!m)return;const f=pf(WK),[sk,sd]=(f.sort||'title:1').split(':');
+ m.querySelectorAll('.opt').forEach(o=>{const k=o.dataset.v.split(':')[0];o.setAttribute('aria-checked',k==sk);o.dataset.v=k+':'+(k==sk?sd:SD[k]||-1)});
+ const d=m.querySelectorAll('.dir button');if(d.length==2){d[0].dataset.v=sk+':1';d[0].setAttribute('aria-pressed',sd==1);d[1].dataset.v=sk+':-1';d[1].setAttribute('aria-pressed',sd==-1)}
+ if(reset)m.querySelectorAll('input[data-set],select[data-set]').forEach(el=>{el.value=f[el.dataset.set.split('.')[1]]??''});
+ const fl=m.querySelector('.flt'),cb=fl&&fl.querySelector('[data-a=clearf]');if(fl){if(fact()&&!cb)fl.insertAdjacentHTML('beforeend','<button data-a="clearf">Clear filters</button>');else if(!fact()&&cb)cb.remove()}}
+const setp=(el,v)=>{const[s,k]=el.dataset.set.split('.');pf(s)[k]=v;SV('prefs',P);
+ if(s=='st'&&k=='gt'&&$('#gbw'))return gbSwap(v);
+ if((s=='lib'||s=='cat')&&$('#wlbody')&&el.closest('.menu')){menuSync();return swap($('#wlbody'),wlBody())}
+ render()};
+const closeMenu=f=>{if(!MENU)return;MENU=false;const m=$('.menu:not(.out)');if(m){m.classList.remove('in');m.classList.add('out');setTimeout(()=>m.remove(),160)}const b=$('.sortbtn');b?.setAttribute('aria-expanded','false');if(f)b?.focus()};
 document.addEventListener('click',async e=>{if(MENU&&!e.target.closest('.sw2'))closeMenu();
  const s=e.target.closest('[data-set]');if(s&&s.tagName=='BUTTON')return setp(s,s.dataset.v);
  const b=e.target.closest('[data-a]');if(!b)return;const{a,id,k,g:gn,s:si,i,v}=b.dataset,t=lib.get(id);
@@ -838,8 +865,8 @@ document.addEventListener('click',async e=>{if(MENU&&!e.target.closest('.sw2'))c
  if(a=='sysetup'){closeS();paintSet();$('#dlg').showModal();return $('#sysec').scrollIntoView({block:'start'})}
  if(a=='settings'){closeS();paintSet();return $('#dlg').showModal()}
  if(a=='theme'){const n=document.documentElement.dataset.t=='dark'?'light':'dark';document.documentElement.dataset.t=localStorage.th=n;return}
- if(a=='menu'){MENU=!MENU;return render()}
- if(a=='clearf'){for(const k of FK)delete pf(WK)[k];SV('prefs',P);return render()}
+ if(a=='menu'){if(MENU)return closeMenu();MENU=true;b.setAttribute('aria-expanded','true');const w=b.closest('.sw2');w.insertAdjacentHTML('beforeend',menuHTML(pf(WK)));w.querySelector('.menu:not(.out)').classList.add('in');return}
+ if(a=='clearf'){for(const k of FK)delete pf(WK)[k];SV('prefs',P);if($('#wlbody')&&$('.menu')){menuSync(true);return swap($('#wlbody'),wlBody())}return render()}
  if(a=='opensearch')return openS();
  if(a=='closesearch')return closeS();
  if(a=='update')return showUpd();
@@ -874,7 +901,7 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape'&&MENU)closeMenu(true)
  if(e.key=='Enter'&&e.target.id=='q'&&SR.fl){e.preventDefault();clearTimeout(SR.tm);SR.fl()}});
 let ft;document.addEventListener('input',e=>{const el=e.target;if(el.id=='q')return onQ(el.value);
  if(el.id=='cq'){CP.q=el.value;return paintCP()}
- if(el.dataset.live!=null){clearTimeout(ft);ft=setTimeout(()=>{const[s,k]=el.dataset.set.split('.');pf(s)[k]=el.value;SV('prefs',P);const w=$('#wlbody');if(w)w.innerHTML=wlBody();const d=$('.sortbtn .dot');if(d)d.hidden=!fact()},300)}});
+ if(el.dataset.live!=null){clearTimeout(ft);ft=setTimeout(()=>{const[s,k]=el.dataset.set.split('.');pf(s)[k]=el.value;SV('prefs',P);const w=$('#wlbody');if(w)w.innerHTML=wlBody();menuSync()},300)}});
 document.addEventListener('change',async e=>{const el=e.target;
  if(el.dataset.set)return el.dataset.live!=null?0:setp(el,el.value);
  if(el.dataset.cun!=null){const c=cur.get(el.dataset.cun),n=el.value.trim();if(!c)return;if(!n){el.value=c.title;return}c.title=n;await csave(c);return render()}
