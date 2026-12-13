@@ -424,22 +424,25 @@ async function syOnSnap(snap){
 function syRender(){clearTimeout(SY.rt);SY.rt=setTimeout(()=>{const a=document.activeElement;if(a&&a.closest?.('#app')&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){SY.pend=true;return}render()},250)}
 document.addEventListener('focusout',()=>{if(SY.pend){SY.pend=false;setTimeout(render,50)}});
 async function syLoadFB(){if(SY.db)return;const B='https://www.gstatic.com/firebasejs/'+FBV+'/',[A,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-firestore.js')]);SY.fb=F;SY.db=F.getFirestore(A.initializeApp(FB_CFG))}
-async function syListen(){await syLoadFB();const F=SY.fb,code=SY.code;SY.first=true;SY.st='connecting';syUI();
+async function syListen(){await syLoadFB();const F=SY.fb,code=SY.code;SY.unsub&&SY.unsub();SY.unsubG&&SY.unsubG();SY.first=true;SY.st='connecting';syUI();
  SY.unsub=F.onSnapshot(F.collection(SY.db,'libraries',SY.code,'items'),{includeMetadataChanges:true},syOnSnap,e=>{SY.st='error';SY.err=e.code||e.message;syUI()});
  SY.unsubG=F.onSnapshot(xTomb(F,code),t=>{if(t.exists()&&SY.code==code)syGone()},()=>{})}
 async function syStart(){if(!syOn()||!SY.code)return;try{await syListen()}catch(e){SY.st='offline';SY.err=e.message;syUI()}}
 function syAsk(rn,ln){return new Promise(ok=>{SY.res=ok;$('#sydm').textContent='The cloud library has '+rn+' item'+(rn==1?'':'s')+' and this browser has '+ln+'. What should happen?';$('#sydlg').showModal()})}
 function syPick(m){const f=SY.res;SY.res=null;$('#sydlg').close();f&&f(m)}
 $('#sydlg').addEventListener('close',()=>{if(SY.res){const f=SY.res;SY.res=null;f(null)}});
-async function syJoin(raw,isNew,reuse){
+let syBusy=false;
+async function syJoin(raw,isNew,reuse,inner){
+ if(!inner){if(syBusy)return;syBusy=true;syUI();try{return await syJoin(raw,isNew,reuse,true)}finally{syBusy=false;syUI()}}
  if(!syOn())return;const code=syNorm(raw);
  if(!syOk(code)){toast('That does not look like a sync code.');return}
  if(SY.code){toast(SY.code==code?'Already syncing with this code.':'Stop syncing first to use a different code.');return}
  try{toast('Connecting…');await syLoadFB();const F=SY.fb,col=F.collection(SY.db,'libraries',code,'items'),snap=await F.getDocs(col);
-  if((await F.getDoc(xTomb(F,code))).exists()){if(reuse){localStorage.removeItem('cjlast');return syJoin(syGen(),true)}toast('That sync code was deleted and can no longer be used.');return}
+  if((await F.getDoc(xTomb(F,code))).exists()){if(reuse){localStorage.removeItem('cjlast');return syJoin(syGen(),true,false,true)}toast('That sync code was deleted and can no longer be used.');return}
   const rn=snap.docs.filter(d=>d.id!='_settings'&&!d.data().x).length,ln=lib.size+cur.size;let mode='merge';
-  if(reuse&&rn){const mine=new Set([...lib.keys(),...cur.keys()]),sh=snap.docs.filter(d=>d.id!='_settings'&&!d.data().x&&mine.has(syDec(d.id))).length;if(sh<Math.min(rn,ln)/2)return syJoin(syGen(),true)}
-  if(!isNew&&rn&&ln){mode=await syAsk(rn,ln);if(!mode)return}else if(!ln&&rn)mode='cloud';
+  if(reuse&&rn){const mine=new Set([...lib.keys(),...cur.keys()]),sh=snap.docs.filter(d=>d.id!='_settings'&&!d.data().x&&mine.has(syDec(d.id))).length;if(sh<Math.min(rn,ln)/2)return syJoin(syGen(),true,false,true)}
+  const same=rn==ln&&snap.docs.every(d=>{if(d.id=='_settings')return true;const r=d.data();if(r.x)return true;const t=syItem(syDec(d.id));return !!t&&(r.d===JSON.stringify(t)||(!!t._u&&r.u==t._u))});
+  if(!isNew&&rn&&ln&&!same){mode=await syAsk(rn,ln);if(!mode)return}else if(!ln&&rn)mode='cloud';
   if(mode=='cloud'){lib.clear();cur.clear();syDelSet({});await tx('readwrite',s=>s.clear());SY.force=true}
   if(mode=='browser'){const now=Date.now(),mine=[...lib.values(),...cur.values()],ids=new Set(mine.map(t=>t.id)),w=[];
    for(const t of mine){t._u=now;w.push([syEnc(t.id),{d:JSON.stringify(t),u:now,x:false}])}
@@ -452,7 +455,7 @@ async function syJoin(raw,isNew,reuse){
   await syListen();toast(reuse?'Reconnected to your previous sync code.':isNew?'Sync code created. Keep it safe.':'Sync is on.');syUI();render()}
  catch(e){toast('Could not connect: '+(e.code=='unavailable'?'you seem to be offline.':e.code=='permission-denied'?'the database rules do not allow this.':e.message))}}
 async function syJoinLink(c){if(!syOn())return;const n=syNorm(c);if(!syOk(n))return;if(SY.code){toast(SY.code==n?'This browser already syncs with that code.':'This link has a different sync code. Stop syncing in Settings to use it.');return}
- if(confirm('Connect this browser to a synced library?\n\nOnly continue if the link came from you or someone you trust.'))await syJoin(n,false)}
+ if(n==syNorm(LS('cjlast',''))||confirm('Connect this browser to a synced library?\n\nOnly continue if the link came from you or someone you trust.'))await syJoin(n,false)}
 function syOff(){
  SY.unsub&&SY.unsub();SY.unsub=null;SY.unsubG&&SY.unsubG();SY.unsubG=null;SY.code='';SY.st='off';SY.first=false;SY.dirty.clear();for(const k of ['sync','cjdel','cjsetu'])localStorage.removeItem(k);$('#syqr').innerHTML='';syUI();}
 function syGone(){syOff();toast('This library was deleted from another device. Sync is off here; your copy in this browser is untouched.')}
@@ -471,7 +474,7 @@ const XB='<button class="dng" data-a="xopen">Delete account…</button>';
 function syUI(){const sec=$('#sysec');if(sec)sec.hidden=!syOn();const xf=$('#xfb');if(xf)xf.hidden=syOn();syBar();
  const i=$('#syinfo'),a=$('#syacts'),j=$('#syjoin'),c=$('#sycode');if(!i||!syOn())return;
  if(!SY.code){i.textContent='Without a sync code this library lives only in this browser. A sync code backs it up and keeps your devices in step, with no account needed. Your TMDB key is synced too.';
-  a.innerHTML='<button class="pri" data-a="sycreate">Create sync code</button>'+XB;j.hidden=false;c.hidden=true;$('#syqr').innerHTML='';return}
+  a.innerHTML='<button class="pri" data-a="sycreate"'+(syBusy?' disabled':'')+'>Create sync code</button>'+XB;j.hidden=false;j.querySelector('[data-a=syjoin]').disabled=syBusy;c.hidden=true;$('#syqr').innerHTML='';return}
  const st={connecting:'Connecting…',live:'Synced.',offline:'Offline. Changes upload when you are back online.',error:'Problem: '+syErr()+'.'}[SY.st]||'';
  i.textContent=st+' Treat this code like a password: anyone with it can read and change this library and sees your TMDB key.';
  c.textContent=syFmt(SY.code);c.hidden=false;j.hidden=true;$('#syfg').hidden=true;
