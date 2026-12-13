@@ -380,6 +380,7 @@ const FB_CFG= {
 }, FBV='10.14.1',SYA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const SY={code:LS('sync',''),st:'off',err:'',dirty:new Set(),t:0,rt:0,q:Promise.resolve(),first:false,force:false,unsub:null,fb:null,db:null,res:null,pend:false};
 const syOn=()=>!!FB_CFG,syNorm=c=>(c||'').toUpperCase().replace(/[^A-Z0-9]/g,''),syOk=c=>c.length==20&&[...c].every(ch=>SYA.includes(ch)),syFmt=c=>c.match(/.{5}/g).join('-');
+/* Reuse. 'cjlast' remembers the last code this browser used; Create sync code reconnects to it instead of minting a new one, but only when the local library still looks like the one stored under that code (at least half of the smaller library's items are in both). Otherwise a new code is made. Cleared by Delete account (that code is dead then) and by clearing browser data. */
 const syGen=()=>[...crypto.getRandomValues(new Uint8Array(20))].map(x=>SYA[x&31]).join('');
 const syEnc=id=>encodeURIComponent(id),syDec=x=>{try{return decodeURIComponent(x)}catch{return x}},syItem=id=>lib.get(id)||cur.get(id);
 const syDel=()=>LS('cjdel',{}),syDelSet=o=>{try{localStorage.setItem('cjdel',JSON.stringify(o))}catch{}};
@@ -407,7 +408,6 @@ async function syOnSnap(snap){
  const ops=[],del=syDel(),first=SY.first&&!cache,seen=first?new Set():null;let ch=false,dch=false;
  for(const c of snap.docChanges()){if(c.type=='removed')continue;
   const r=c.doc.data(),id=syDec(c.doc.id);if(seen)seen.add(c.doc.id);
-  if(id=='_deleted'){syGone();return}
   if(id=='_settings'){if(syApplySet(r,SY.force&&first))ch=true;continue}
   const loc=syItem(id),ver=loc?(loc._u||0):(del[id]||0);
   if(r.u>ver){
@@ -431,13 +431,14 @@ async function syStart(){if(!syOn()||!SY.code)return;try{await syListen()}catch(
 function syAsk(rn,ln){return new Promise(ok=>{SY.res=ok;$('#sydm').textContent='The cloud library has '+rn+' item'+(rn==1?'':'s')+' and this browser has '+ln+'. What should happen?';$('#sydlg').showModal()})}
 function syPick(m){const f=SY.res;SY.res=null;$('#sydlg').close();f&&f(m)}
 $('#sydlg').addEventListener('close',()=>{if(SY.res){const f=SY.res;SY.res=null;f(null)}});
-async function syJoin(raw,isNew){
+async function syJoin(raw,isNew,reuse){
  if(!syOn())return;const code=syNorm(raw);
  if(!syOk(code)){toast('That does not look like a sync code.');return}
  if(SY.code){toast(SY.code==code?'Already syncing with this code.':'Stop syncing first to use a different code.');return}
  try{toast('Connecting…');await syLoadFB();const F=SY.fb,col=F.collection(SY.db,'libraries',code,'items'),snap=await F.getDocs(col);
-  if(snap.docs.some(d=>d.id=='_deleted')||(await F.getDoc(xTomb(F,code))).exists()||(await F.getDoc(xTombOld(F,code))).exists()){toast('That sync code was deleted and can no longer be used.');return}
+  if((await F.getDoc(xTomb(F,code))).exists()){if(reuse){localStorage.removeItem('cjlast');return syJoin(syGen(),true)}toast('That sync code was deleted and can no longer be used.');return}
   const rn=snap.docs.filter(d=>d.id!='_settings'&&!d.data().x).length,ln=lib.size+cur.size;let mode='merge';
+  if(reuse&&rn){const mine=new Set([...lib.keys(),...cur.keys()]),sh=snap.docs.filter(d=>d.id!='_settings'&&!d.data().x&&mine.has(syDec(d.id))).length;if(sh<Math.min(rn,ln)/2)return syJoin(syGen(),true)}
   if(!isNew&&rn&&ln){mode=await syAsk(rn,ln);if(!mode)return}else if(!ln&&rn)mode='cloud';
   if(mode=='cloud'){lib.clear();cur.clear();syDelSet({});await tx('readwrite',s=>s.clear());SY.force=true}
   if(mode=='browser'){const now=Date.now(),mine=[...lib.values(),...cur.values()],ids=new Set(mine.map(t=>t.id)),w=[];
@@ -447,8 +448,8 @@ async function syJoin(raw,isNew){
    w.push(['_settings',{d:JSON.stringify({tmdbKey:LS('key',''),openIn:LS('openin',[])}),u:now,x:false}]);localStorage.cjsetu=now;
    for(let i=0;i<w.length;i+=400){const b=F.writeBatch(SY.db);for(const[k,v] of w.slice(i,i+400))b.set(F.doc(SY.db,'libraries',code,'items',k),v);await b.commit()}
    syDelSet({})}
-  SY.code=code;localStorage.setItem('sync',JSON.stringify(code));
-  await syListen();toast(isNew?'Sync code created. Keep it safe.':'Sync is on.');syUI();render()}
+  SY.code=code;localStorage.setItem('sync',JSON.stringify(code));localStorage.setItem('cjlast',JSON.stringify(code));
+  await syListen();toast(reuse?'Reconnected to your previous sync code.':isNew?'Sync code created. Keep it safe.':'Sync is on.');syUI();render()}
  catch(e){toast('Could not connect: '+(e.code=='unavailable'?'you seem to be offline.':e.code=='permission-denied'?'the database rules do not allow this.':e.message))}}
 async function syJoinLink(c){if(!syOn())return;const n=syNorm(c);if(!syOk(n))return;if(SY.code){toast(SY.code==n?'This browser already syncs with that code.':'This link has a different sync code. Stop syncing in Settings to use it.');return}
  if(confirm('Connect this browser to a synced library?\n\nOnly continue if the link came from you or someone you trust.'))await syJoin(n,false)}
@@ -823,7 +824,7 @@ document.addEventListener('click',async e=>{if(MENU&&!e.target.closest('.sw2'))c
  const b=e.target.closest('[data-a]');if(!b)return;const{a,id,k,g:gn,s:si,i,v}=b.dataset,t=lib.get(id);
  if(a.startsWith('cu:'))return cuAct(a.slice(3),b);
  if(a=='syforgot'){const f=$('#syfg'),o=f.hidden;f.hidden=!o;b.setAttribute('aria-expanded',o);if(o)$('#syfgt').focus();return}if(a=='syforgotsend')return syForgotSend();
- if(a=='sycreate')return syJoin(syGen(),true);if(a=='syjoin')return syJoin($('#syin').value,false);if(a=='sycopy')return syCopy(syFmt(SY.code),'Code copied.');if(a=='sylink')return syCopy(syLink(),'Link copied.');if(a=='syqr')return syQR();if(a=='systop')return syStop();
+ if(a=='sycreate'){const L=syNorm(LS('cjlast',''));return L&&syOk(L)&&lib.size+cur.size?syJoin(L,true,true):syJoin(syGen(),true)}if(a=='syjoin')return syJoin($('#syin').value,false);if(a=='sycopy')return syCopy(syFmt(SY.code),'Code copied.');if(a=='sylink')return syCopy(syLink(),'Link copied.');if(a=='syqr')return syQR();if(a=='systop')return syStop();
  if(a=='symerge'||a=='sybrowser'||a=='sycloud')return syPick(a.slice(2));if(a=='sycancel')return $('#sydlg').close();if(a=='sydismiss'){localStorage.cjwd=Date.now();return syBar()}
  if(a=='sysetup'){closeS();$('#key').value=LS('key','');oiList();syUI();$('#dlg').showModal();return $('#sysec').scrollIntoView({block:'start'})}
  if(a=='settings'){closeS();$('#key').value=LS('key','');oiList();syUI();return $('#dlg').showModal()}
@@ -963,10 +964,9 @@ function xExport(code){const u=URL.createObjectURL(new Blob([JSON.stringify({app
    a backup. With sync on, the cloud library is deleted too, and so is the sync code: nothing stays on the server under that code.
    The only thing left is a small "tombstone" stored under a one-way fingerprint of the code (SHA-256, see xFp), never the code itself.
    It does two jobs: other devices still using the code see it and stop syncing (otherwise they would upload their copy again and bring the
-   library back), and nobody can connect to that code again (see syJoin). It lives at libraries/Deleted/items/<fingerprint> (Firestore creates it on the first delete), so
-   it sits under the same path shape as a library and the existing Firestore rules should cover it. xTombOld is the earlier location, still checked when connecting. It is written in the same batch as the first deletes, so for a
+   library back), and nobody can connect to that code again (see syJoin). It lives at libraries/Deleted/items/<fingerprint> (Firestore creates it on the first delete), and the Firestore rules refuse any write to a library whose tombstone exists. It is written in the same batch as the first deletes, so for a
    library under 400 items the whole cloud deletion is all-or-nothing. ===== */
-const xKeys=['key','openin','prefs','th','sync','cjdel','cjsetu','cjwd','cjupd'];
+const xKeys=['key','openin','prefs','th','sync','cjdel','cjsetu','cjwd','cjupd','cjlast'];
 let xBusy=false,xTombed=false;
 /* Small synchronous SHA-256, because crypto.subtle only exists on https or localhost. Returns 32 bytes. */
 function xSha(str){const m=[...new TextEncoder().encode(str)],l=m.length*8,K=[],H=[],f=x=>(x-Math.floor(x))*4294967296|0,rr=(x,n)=>x>>>n|x<<32-n;
@@ -979,8 +979,9 @@ function xSha(str){const m=[...new TextEncoder().encode(str)],l=m.length*8,K=[],
   for(let i=0;i<64;i++){const t1=q+(rr(e,6)^rr(e,11)^rr(e,25))+((e&g)^(~e&k))+K[i]+W[i]|0,t2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&b)^(a&c)^(b&c))|0;q=k;k=g;g=e;e=d+t1|0;d=c;c=b;b=a;a=t1+t2|0}
   [a,b,c,d,e,g,k,q].forEach((v,i)=>h[i]=h[i]+v|0)}
  const out=new Uint8Array(32);h.forEach((v,i)=>{out[i*4]=v>>>24;out[i*4+1]=v>>>16;out[i*4+2]=v>>>8;out[i*4+3]=v});return out}
-const xFp=c=>[...xSha('cinema-journal:deleted:'+c).slice(0,20)].map(b=>SYA[b&31]).join(''),
- xTomb=(F,c)=>F.doc(SY.db,'libraries','Deleted','items',xFp(c)),xTombOld=(F,c)=>F.doc(SY.db,'libraries',xFp(c),'items','_deleted'),
+/* xFp: lowercase hex of the full SHA-256, which the Firestore rules recompute (hashing.sha256(...).toHexString().lower()) to refuse writes to a deleted code. */
+const xFp=c=>[...xSha('cinema-journal:deleted:'+c)].map(b=>b.toString(16).padStart(2,'0')).join(''),
+ xTomb=(F,c)=>F.doc(SY.db,'libraries','Deleted','items',xFp(c)),
  xT=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no({code:'unavailable'}),ms))]),
  xErr=e=>{const m=e.code=='unavailable'?'you seem to be offline':e.code=='permission-denied'?'the database rules do not allow this':(e.message||'unknown error');return m.replace(/\.$/,'')+'.'};
 function xOpen(){$('#xin').value='';$('#xgo').disabled=true;$('#xgo').textContent='Delete everything';
