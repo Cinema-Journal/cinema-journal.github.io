@@ -47,7 +47,7 @@ dialog{background:var(--bg);color:var(--ink);border:1px solid var(--ln);max-widt
 /* Popup (dialog) animation: fade + small rise on open, quicker fade on close. Pure CSS, applies to every dialog; browsers without discrete-transition support just show/hide instantly. */
 dialog{opacity:0;transform:translateY(12px) scale(.98);transition:opacity .16s ease-in,transform .16s ease-in,overlay .16s allow-discrete,display .16s allow-discrete}
 dialog[open]{opacity:1;transform:none;transition:opacity .26s ease-out,transform .3s cubic-bezier(.22,.8,.3,1),overlay .3s allow-discrete,display .3s allow-discrete}
-@starting-style{dialog[open]{opacity:0;transform:translateY(12px) scale(.98)}dialog[open]::backdrop{background:#0000}}dialog,dialog *{overscroll-behavior:contain}html{scrollbar-gutter:stable}html:has(dialog:modal){overflow:hidden}
+@starting-style{dialog[open]{opacity:0;transform:translateY(12px) scale(.98)}dialog[open]::backdrop{background:#0000}}dialog,dialog :is(#sres,#cpres,textarea){overscroll-behavior:contain}html{scrollbar-gutter:stable}html:has(dialog:modal){overflow:hidden}
 code{font:.8rem/1.4 ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-style:normal;color:var(--acc);background:var(--pap);border:1px solid var(--ln);border-radius:3px;padding:.05em .4em;white-space:nowrap}
 .ph{display:grid;grid-template-columns:max-content 1fr;gap:.45rem .9rem;align-items:baseline;margin:.5rem 0 0;font-size:.92rem;color:var(--mut)}.ph dt,.ph dd{margin:0}.ph dd{font-style:italic}
 #toast{position:fixed;left:50%;bottom:1.4rem;transform:translate(-50%,2rem);background:var(--ink);color:var(--bg);padding:.5rem 1.2rem;border-radius:2px;opacity:0;transition:.3s;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}
@@ -92,7 +92,7 @@ button:disabled{opacity:.35;cursor:default}button:disabled:hover{border-color:va
 .ld{height:2px;flex:none;position:relative;overflow:hidden;background:linear-gradient(var(--ln),var(--ln)) 0 100%/100% 1px no-repeat}
 .sw.busy .ld::after{content:'';position:absolute;inset:0 auto 0 0;width:35%;background:var(--acc);animation:ld 1s ease-in-out infinite}
 @keyframes ld{from{transform:translateX(-100%)}to{transform:translateX(290%)}}
-#sres,#cpres{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;min-height:0;padding:0 1.2rem 1rem;transition:opacity .2s}#sres.stale{opacity:.4;transition-delay:.3s}#sdlg[open]{height:min(82vh,calc(var(--vvh,100vh) - 1.5rem))}/* fixed height: it no longer jumps when typing starts, so results can scroll without the box resizing under the finger; --vvh keeps it above the on-screen keyboard */#sres.stale :is(button,a){pointer-events:none}#sres img,#cpres img{-webkit-user-drag:none;user-select:none}.pd{padding:1.4rem 0;text-align:center}
+#sres{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 1.2rem 1rem}#sres>*{transition:opacity .2s}#cpres{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;min-height:0;padding:0 1.2rem 1rem;transition:opacity .2s}#sres.stale>*{opacity:.4;transition-delay:.3s}#sdlg[open]{height:min(82vh,calc(var(--vvh,100vh) - 1.5rem))}/* fixed height: it no longer jumps when typing starts, so results can scroll without the box resizing under the finger; --vvh keeps it above the on-screen keyboard */#sres.stale :is(button,a){pointer-events:none}#sres img,#cpres img{-webkit-user-drag:none;user-select:none}.pd{padding:1.4rem 0;text-align:center}
 .res{padding:.8rem 0}.res:last-child{border-bottom:0}.res .ti{font-size:1.35rem;margin:0}.cl{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tag{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;font-style:normal;border:1px solid var(--ln);padding:0 .35rem;border-radius:2px}.ab{font-size:.85rem}
 .acts{display:flex;flex-wrap:wrap;gap:.6rem}.acts>*{display:inline-flex;align-items:center;justify-content:center}.btn:hover{border-color:var(--acc)}
@@ -549,10 +549,10 @@ const PROVIDERS={tmdb:{
   for(const a in q)u.searchParams.set(a,q[a]);
   let r;for(let n=0;;n++){await gate();r=await fetch(u,{headers:h,signal:sig});if(own&&r.status==401){dropKey('TMDB rejected your API key, so it was removed. Using the shared key.');return this.call(path,q,sig)}if(r.status!=429||n>1)break;await new Promise(o=>setTimeout(o,1000*(+r.headers.get('Retry-After')||1)))}
   if(!r.ok||(!own&&!/json/.test(r.headers.get('content-type')||'')))throw Error(own?(r.status==401?'TMDB rejected the API key.':r.status==429?'TMDB is busy, try again in a moment.':'TMDB error '+r.status):(r.status==429?'The shared key is busy. Add your own TMDB API key in Settings for unlimited use.':SH));return r.json()},
- async search(q,sig){const d=await this.call('/search/multi',{query:q,include_adult:false},sig),
+ async search(q,sig){const pc=this.call('/search/collection',{query:q},sig).then(r=>(r.results||[]).slice(0,5),e=>{if(e.name=='AbortError')throw e;return[]});pc.catch(()=>0);/* started now, awaited below */
+  const d=await this.call('/search/multi',{query:q,include_adult:false},sig),
    fx=d.results.filter(x=>x.media_type=='movie'||x.media_type=='tv').map(x=>({id:x.media_type+':'+x.id,type:x.media_type,title:x.title||x.name,year:+(x.release_date||x.first_air_date||'').slice(0,4)||0,poster:IMG(x.poster_path,'w185'),rating:+(x.vote_average||0).toFixed(1),synopsis:x.overview||''})),
-   ok=p=>p.catch(e=>{if(e.name=='AbortError')throw e;return null});let cs=[];
-  try{cs=((await this.call('/search/collection',{query:q},sig)).results||[]).slice(0,5)}catch(e){if(e.name=='AbortError')throw e}
+   ok=p=>p.catch(e=>{if(e.name=='AbortError')throw e;return null});const cs=await pc;
   /* Result order, for everything in the list: (1) how well the name matches the query (exact, starts with, contains), then (2) rating (a franchise uses the average of its films),
      (3) number of posters + backdrops, (4) revenue. Between franchises only, "are the top film results part of it" (rank-weighted) decides: franchises of one name tier trade places among the slots franchises already hold, so films and series are never moved by it. */
   /* names are compared with the shared nz/nc above, so "Spider-Man" is an exact match for "spiderman" */
@@ -969,36 +969,63 @@ function fitG(){const d=$('#gdet'),i=$('#ginfo');if(!d||!i)return;d.style.gridTe
 addEventListener('hashchange',()=>{closeS();scrollTo(0,0);render();afterNav()});
 document.addEventListener('toggle',e=>{const k=e.target.dataset?.k;if(k)e.target.open?OP.add(k):OP.delete(k)},true);
 
-/* Live search overlay: debounced, abortable, results from older queries are ignored. */
+/* Live search overlay (rewritten). One rule for scrolling: the results box (#sres) is the only scroller and nothing replaces its contents unless the list really changed.
+   - typing / tabs / a new result set: list is rebuilt and starts at the top
+   - adding a film, the busy flag: only the affected row is swapped, every other node (and the scroll position) is left alone
+   - the dialog height only follows the on-screen keyboard (big viewport changes), never the URL bar sliding in and out */
 const SR={cache:new Map(),seq:0,ac:null,tm:0,fl:null},DEBOUNCE=380;
-function paintS(){const el=$('#sres');if(!el)return;$('#sdlg .sw').classList.toggle('busy',S.busy);$('#sdlg').classList.toggle('full',!!S.q);
- const setb=' <button data-a="settings">Open settings</button>';let h='';
+/* Scroll guard: while a finger is dragging the results or a fling / wheel / scrollbar drag is still moving them, updates to the list (new results, Add button states, dimming) wait and are applied once, ~250 ms after the movement stops. A new query or tab is the person's own action and is never delayed. */
+/* Wheel over the rest of the popup (search bar area, gaps, tabs row) scrolls the results too; text fields keep their own behaviour. */
+for(const d of document.querySelectorAll('dialog.sd')){const r=d.querySelector('#sres,#cpres');if(r)d.addEventListener('wheel',e=>{if(!e.deltaY||e.ctrlKey||r.contains(e.target)||e.target.closest('input,textarea,select'))return;r.scrollTop+=e.deltaY*(e.deltaMode==1?16:e.deltaMode==2?r.clientHeight:1);e.preventDefault()},{passive:false})}
+const SC={down:false,sc:false,t:0,pend:false,tm:0,on(){return(this.down&&this.sc)||performance.now()-this.t<250}};
+{const el=$('#sres'),flush=()=>{clearTimeout(SC.tm);SC.tm=setTimeout(()=>{if(SC.on())return flush();if(SC.pend){SC.pend=false;paintS()}},260)},
+ mv=()=>{SC.sc=true;SC.t=performance.now();flush()};
+ el.addEventListener('scroll',mv,{passive:true});el.addEventListener('wheel',mv,{passive:true});
+ el.addEventListener('touchstart',()=>{SC.down=true;SC.sc=false},{passive:true});
+ const up=()=>{SC.down=false;if(!SC.sc&&SC.pend){SC.pend=false;paintS()}};el.addEventListener('touchend',up,{passive:true});el.addEventListener('touchcancel',up,{passive:true})}
+function paintS(){
+ const dlg=$('#sdlg'),el=$('#sres');if(!el||!dlg)return;
+ dlg.querySelector('.sw').classList.toggle('busy',S.busy);dlg.classList.toggle('full',!!S.q);
  const f=S.f||'all',L=f=='all'?S.res:S.res.filter(r=>r.type==f),tb=$('#stabs');/* All / Films / Series / Franchise: only shown once something is typed */
  if(tb){tb.hidden=!S.q;if(!tb.children.length)tb.innerHTML=[['all','All'],['movie','Films'],['tv','Series'],['collection','Franchise']].map(([v,l])=>`<button data-a="sf" data-v="${v}" aria-pressed="false">${l}</button>`).join('');tb.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==f))}
- if(S.err)h=`<p class="m pd">${esc(S.msg)}${/API key/.test(S.msg)?setb:''}</p>`;
- else if(!S.q)h=`<p class="m pd">Start typing to search films and series.</p>`;
- else if(L.length)h=L.map(sitem).join('');
- else if(!S.busy)h=`<p class="m pd">${S.res.length?'Nothing in this tab for':'No films, series or franchises found for'} \u201c${esc(S.q)}\u201d.</p>`;
- /* A new query, tab or result set starts at the top; repaints of the same list (adding a film, the busy flag) keep the scroll position. */
- const y=el.scrollTop,k=S.q+'|'+f+'|'+(S.err?1:0),nw=el._k!==k||el._r!==S.res;el._k=k;el._r=S.res;
- if(el._h!==h){el.innerHTML=h;el.scrollTop=nw?0:y;el._h=h}/* identical markup is left alone: replacing the node under a finger cancels a touch scroll */
- el.classList.toggle('stale',S.busy&&S.res.length>0)}
+ const key=S.q+'|'+f,fresh=el._k!==key;/* only a new query or tab resets the scroll; results arriving for the same query never do */
+ if(!fresh&&SC.on()){SC.pend=true;return}
+ el._k=key;SC.pend=false;
+ el.classList.toggle('stale',S.busy&&S.res.length>0);
+ let msg='';
+ if(S.err)msg=`<p class="m pd">${esc(S.msg)}${/API key/.test(S.msg)?' <button data-a="settings">Open settings</button>':''}</p>`;
+ else if(!S.q)msg=`<p class="m pd">Start typing to search films and series.</p>`;
+ else if(!L.length&&!S.busy)msg=`<p class="m pd">${S.res.length?'Nothing in this tab for':'No films, series or franchises found for'} \u201c${esc(S.q)}\u201d.</p>`;
+ if(msg||!L.length){/* message (or still loading with nothing to show) */
+  const h=msg;if(el._m!==h||el._rows){const y=el.scrollTop;el.innerHTML=h;el._m=h;el._rows=null;el.scrollTop=fresh?0:y}return}
+ const rows=L.map(r=>({id:r.id,h:(r.type=='collection'?scol:sitem)(r)}));
+ const mk=h=>{const t=document.createElement('template');t.innerHTML=h;const n=t.content.firstElementChild;n._h=h;return n};
+ if(!el._rows||fresh||el._rows.length!=rows.length||el._rows.some((id,i)=>id!==rows[i].id)){/* list changed: reuse every row that is unchanged, build only the new ones, keep the scroll position unless the query/tab changed */
+  const y=el.scrollTop,old=new Map();for(const n of el.children)if(n._id!=null)old.set(n._id,n);
+  const nodes=rows.map(r=>{const o=old.get(r.id);if(o&&o._h===r.h)return o;const n=mk(r.h);n._id=r.id;return n});
+  el.replaceChildren(...nodes);el._rows=rows.map(r=>r.id);el._m=null;el.scrollTop=fresh?0:y;return}
+ rows.forEach((r,i)=>{const n=el.children[i];if(n&&n._h!==r.h){const m=mk(r.h);m._id=r.id;n.replaceWith(m)}})/* same list: swap only rows whose markup changed (Add button -> Adding... -> In library) */
+}
 const scol=r=>{const cid=r.id.slice(4),own=all().filter(t=>t.col&&t.col.id==cid),n=own.length,gn=n?gname(own[0]):'',busy=ADD.has(r.id),id=esc(r.id);
  return`<div class="res"><div class="p${r.tiles&&r.tiles.length>1?' gp':''}">${r.tiles&&r.tiles.length>1?r.tiles.map(u=>`<img loading="lazy" alt="" src="${esc(u)}">`).join(''):r.poster?`<img loading="lazy" alt="" src="${esc(r.poster)}">`:''}</div><div><div class="ti">${esc(r.title)}</div><div class="m"><span class="tag">Franchise</span>${r.n?`<span>${r.n} films</span>`:''}${n?`<span>${n} in library</span>`:''}</div>${r.synopsis?`<p class="cl">${esc(r.synopsis)}</p>`:''}</div>${n&&gn?`<a class="m" href="#/g/${encodeURIComponent(gn)}">In library</a>`:`<button data-a="addcol" data-id="${id}"${busy?' disabled':''} aria-label="Add every film of ${esc(r.title)} to your library">${busy?'Adding\u2026':'Add all'}</button>`}</div>`};
 const sitem=r=>{if(r.type=='collection')return scol(r);const il=lib.has(r.id)?r.id:DUP.get(r.id),id=esc(r.id);
  return`<div class="res"><div class="p">${r.poster?`<img loading="lazy" alt="" src="${esc(r.poster)}">`:''}</div><div><div class="ti">${esc(r.title)}</div><div class="m"><span class="tag${r.type=='tv'?' tv':''}">${r.type=='tv'?'Series':'Film'}</span>${r.year?`<span>${r.year}</span>`:''}${r.rating?`<span title="TMDB rating">\u2605 ${r.rating}</span>`:''}</div>${r.synopsis?`<p class="cl">${esc(r.synopsis)}</p>`:''}</div>${il?`<a class="m" href="#/t/${esc(il)}">In library</a>`:`<button data-a="add" data-id="${id}"${ADD.has(r.id)?' disabled':''} aria-label="Add ${esc(r.title)} to your library">${ADD.has(r.id)?'Adding\u2026':'Add'}</button>`}</div>`};
-function onQ(v){const q=v.trim(),key=q.toLowerCase().replace(/\s+/g,' '),my=++SR.seq;S.q=q;S.err=false;clearTimeout(SR.tm);SR.ac?.abort();SR.fl=null;
+function onQ(v){
+ const q=v.trim(),key=q.toLowerCase().replace(/\s+/g,' '),my=++SR.seq;
+ S.q=q;S.err=false;clearTimeout(SR.tm);SR.ac?.abort();SR.fl=null;
  if(!q){Object.assign(S,{res:[],msg:'',busy:false});return paintS()}
  if(SR.cache.has(key)){Object.assign(S,{res:SR.cache.get(key),busy:false});return paintS()}
  S.busy=true;paintS();
- const run=async()=>{SR.fl=null;const ac=SR.ac=new AbortController();
+ const run=async()=>{
+  SR.fl=null;const ac=SR.ac=new AbortController();
   try{const r=await prov().search(q,ac.signal);if(my!==SR.seq)return;SR.cache.set(key,r);S.res=r}
   catch(x){if(x.name=='AbortError'||my!==SR.seq)return;S.res=[];S.msg=x.message;S.err=true}
   S.busy=false;paintS()};
  SR.fl=run;SR.tm=setTimeout(run,DEBOUNCE)}
-function openS(){const d=$('#sdlg');if(d.open)return;$('#q').value='';Object.assign(S,{q:'',res:[],msg:'',busy:false,err:false,f:'all'});paintS();d.showModal();$('#q').focus()}
+function openS(){const d=$('#sdlg');if(d.open)return;$('#q').value='';Object.assign(S,{q:'',res:[],msg:'',busy:false,err:false,f:'all'});$('#sres')._k=null;paintS();d.showModal();$('#q').focus({preventScroll:true})}
 const closeS=()=>{const d=$('#sdlg');if(d.open)d.close()};
-if(window.visualViewport){const vv=visualViewport,fit=()=>document.documentElement.style.setProperty('--vvh',vv.height+'px');vv.addEventListener('resize',fit);fit()}
+/* --vvh = height of the visible area. It only changes for big jumps (the on-screen keyboard), so the URL bar sliding in and out while scrolling never resizes the dialog. */
+if(window.visualViewport){const vv=visualViewport;let last=0,raf=0;const fit=()=>{raf=0;const h=vv.height;if(last&&Math.abs(h-last)<100)return;last=h;document.documentElement.style.setProperty('--vvh',h+'px')};vv.addEventListener('resize',()=>{if(!raf)raf=requestAnimationFrame(fit)});fit()}
 const resetS=()=>{SR.seq++;clearTimeout(SR.tm);SR.ac?.abort();SR.fl=null;Object.assign(S,{q:'',res:[],msg:'',busy:false,err:false,f:'all'})};
 
 /* Progress animation: bar grows from its old width, current-episode text fades in. */
