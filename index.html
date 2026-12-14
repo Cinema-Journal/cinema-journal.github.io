@@ -24,7 +24,7 @@ nav a{text-decoration:none;color:var(--mut);padding-bottom:2px;border-bottom:1px
 .nvm a:hover,.nvm a:focus-visible{background:var(--pap);color:var(--acc)}.nvm a[aria-current]{color:var(--acc)}
 .nvm .ti{font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nvm .m{white-space:nowrap;font-size:.8rem}.nvm p{margin:.5rem .7rem}
 @media(hover:hover){.nv:hover .nvm{display:block}}.nv:has(:focus-visible) .nvm{display:block}.nv.shut .nvm{display:none!important}
-main.rm{padding-bottom:calc(4rem + 33.4vh)}main{max-width:1120px;margin:0 auto;padding:1rem 1.5rem 4rem}
+main{max-width:1120px;margin:0 auto;padding:1rem 1.5rem calc(4rem + var(--sp,0px))}
 button,.btn{font:inherit;font-size:.92rem;cursor:pointer;background:none;color:inherit;border:1px solid var(--ln);padding:.2rem .85rem;border-radius:2px;transition:background .2s,border-color .2s}
 button:hover{border-color:var(--acc)}button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
 select,input{font:inherit;font-size:.95rem;background:transparent;color:inherit;border:0;border-bottom:1px solid var(--ln);padding:.2rem .1rem;border-radius:0}
@@ -92,7 +92,7 @@ button:disabled{opacity:.35;cursor:default}button:disabled:hover{border-color:va
 .ld{height:2px;flex:none;position:relative;overflow:hidden;background:linear-gradient(var(--ln),var(--ln)) 0 100%/100% 1px no-repeat}
 .sw.busy .ld::after{content:'';position:absolute;inset:0 auto 0 0;width:35%;background:var(--acc);animation:ld 1s ease-in-out infinite}
 @keyframes ld{from{transform:translateX(-100%)}to{transform:translateX(290%)}}
-#sres,#cpres{overflow-y:auto;min-height:0;padding:0 1.2rem 1rem;transition:opacity .2s}#sres.stale{opacity:.4;pointer-events:none}.pd{padding:1.4rem 0;text-align:center}
+#sres,#cpres{overflow-y:auto;min-height:0;padding:0 1.2rem 1rem;transition:opacity .2s}#sres.stale{opacity:.4}#sres.stale>*{pointer-events:none}.pd{padding:1.4rem 0;text-align:center}
 .res{padding:.8rem 0}.res:last-child{border-bottom:0}.res .ti{font-size:1.35rem;margin:0}.cl{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tag{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;font-style:normal;border:1px solid var(--ln);padding:0 .35rem;border-radius:2px}.ab{font-size:.85rem}
 .acts{display:flex;flex-wrap:wrap;gap:.6rem}.acts>*{display:inline-flex;align-items:center;justify-content:center}.btn:hover{border-color:var(--acc)}
@@ -193,7 +193,7 @@ main{padding-left:1.1rem;padding-right:1.1rem}
 header{gap:.4rem 1rem;padding:.6rem .9rem .5rem}
 nav{gap:.2rem 1.05rem;font-size:.95rem;min-width:0}
 .hc .ib{width:2.4rem;height:2.4rem}
-main{padding:.6rem .9rem 3rem}main.rm{padding-bottom:calc(3rem + 20vh)}
+main{padding:.6rem .9rem calc(3rem + var(--sp,0px))}
 h1,.ti{overflow-wrap:anywhere}
 h2{font-size:1.45rem;margin:2.2rem 0 .9rem}
 .g{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:1.7rem .9rem}
@@ -319,19 +319,24 @@ a.pri:hover,a.pri:focus-visible{color:var(--bg)}
 .gxb{position:absolute;left:.4rem;top:.4rem;z-index:2;width:1.7rem;height:1.7rem;background:#0008;border:1px solid #fff5;color:#fff;opacity:0;transition:opacity .2s,color .2s}
 .gxb svg{width:.95rem;height:.95rem}.c:hover .gxb,.gxb:focus-visible{opacity:1}.gxb:hover{background:#000b;color:var(--acc)}
 @media(hover:none){.gxb{opacity:1}}
-.c[data-gx]{position:relative;--gl:.7rem;--gt:1.1rem}
-.c[data-gx]::before{content:'';position:absolute;left:calc(var(--gl)*-1 - 1.5px);top:0;bottom:0;width:3px;border-radius:2px;background:var(--acc);pointer-events:none}
-.c[data-gx][data-gt]::before{left:0;right:0;width:auto;bottom:auto;top:calc(var(--gt)*-1 - 1.5px);height:3px}
-@media(max-width:680px){.c[data-gx]{--gl:.45rem;--gt:.85rem}}
+.c[data-gx]{position:relative;isolation:isolate;--gc:var(--mut);--el:.5rem;--er:.5rem;--gt:.5rem;--rl:1.1rem;--rr:1.1rem}
+/* The band is opaque (page colour tinted with the group's average poster colour, --gc, set by gxColor) so bands that meet or overlap never show a darker seam. Side and top/bottom extents are set in gxLayout(). */
+.c[data-gx]::before{content:'';position:absolute;z-index:-1;pointer-events:none;left:calc(var(--el)*-1);right:calc(var(--er)*-1);top:calc(var(--gt)*-1);bottom:calc(var(--gt)*-1);background:color-mix(in srgb,var(--gc) 15%,var(--bg));border-radius:var(--rl) var(--rr) var(--rr) var(--rl);transition:background-color .4s}
+/* Group name: turned a quarter turn, on the top left of the first film's poster (it overlaps the poster); the collapse button moves to the top right while a group is open. */
+.gxl{position:absolute;z-index:2;left:.4rem;top:.4rem;max-height:calc(100% - .8rem);box-sizing:border-box;padding:.55rem .3rem;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.95rem;font-weight:600;line-height:1.3;letter-spacing:.05em;text-transform:uppercase;color:color-mix(in srgb,var(--gc) 60%,var(--ink));background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:.35rem;text-decoration:none}
+.gxl:hover{text-decoration:underline}.gxb.gxo{left:auto;right:.4rem}
+@media(max-width:680px){.gxl{font-size:.72rem;padding:.4rem .22rem}}
+.cvi{margin-left:0}
 .c.cx .p{opacity:.55;filter:grayscale(.4);outline:2px dashed var(--acc);outline-offset:-2px}.c.cx:hover .p{opacity:.85}
 .c.cx .cxn{color:var(--acc);font-size:.8rem;letter-spacing:.04em}.cxa{color:#fff}
+#stabs[hidden]{display:none}
 </style></head><body>
 <header><button class="hb" id="hb" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><svg class="m3" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="hl" id="hl" aria-hidden="true"></span><nav id="mnav"><a data-r="watchlist" href="#/watchlist">To Watch</a><a data-r="catalog" href="#/catalog">Catalog</a><span class="nv"><a data-r="curations" href="#/curations">Curations</a><div class="nvm" id="cunav"></div></span><a data-r="stats" href="#/stats">Statistics</a></nav>
 <div class="hc" id="hc"></div></header>
 <div id="syw" hidden><span id="sywt"></span><span class="swb"><button class="pri" id="sywb" data-a="sysetup">Set up sync</button><button id="sywx" data-a="sydismiss">Dismiss</button><button id="sywn" data-a="sydontshow">Don’t show again</button></span></div>
 <main id="app"></main>
 <aside id="kw" role="region" aria-label="Add your own TMDB key" hidden><div><p><b>Add your own free TMDB key.</b> You are on a shared key, so searching and loading are slower and can run out. Your own key is free, takes about a minute, and makes everything faster.</p><span class="swb"><a class="btn pri" href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">Get a free key</a><button type="button" data-a="settings">I have a key</button></span></div></aside>
-<dialog id="sdlg" class="sd" aria-label="Search"><div class="sw"><div class="sh"><span class="sic" id="sic"></span><input id="q" type="text" placeholder="Search movies and TV series..." autocomplete="off" spellcheck="false" aria-label="Search movies and TV series"><button class="ib" data-a="closesearch" aria-label="Close search"></button></div><div class="ld"></div><div id="sres" aria-live="polite"></div></div></dialog>
+<dialog id="sdlg" class="sd" aria-label="Search"><div class="sw"><div class="sh"><span class="sic" id="sic"></span><input id="q" type="text" placeholder="Search movies and TV series..." autocomplete="off" spellcheck="false" aria-label="Search movies and TV series"><button class="ib" data-a="closesearch" aria-label="Close search"></button></div><div class="ld"></div><div class="tabs cptb" id="stabs" hidden></div><div id="sres" aria-live="polite"></div></div></dialog>
 <dialog id="dlg"><form method="dialog" class="sdh"><h2 tabindex="-1" autofocus>Settings</h2><button class="ib" aria-label="Close settings" title="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form>
 <label><a class="tl" href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener" title="Get a free TMDB API key">TMDB API key<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></a><br><input id="key" type="password" size="38" autocomplete="off"></label>
 <p class="m">Optional, but faster. Without one the app uses a shared key that is slower and can run out. Stored in this browser and synced with your library. Get a free key at <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org/settings/api</a> (v3 key or v4 token).</p>
@@ -388,7 +393,7 @@ async function okKey(el){const k=el.value.trim();delete el.dataset.bad;el.setCus
  if(el.value.trim()==k){const was=LS('key','')==k;SV('key',k);if(!was)toast('TMDB key added. You are now using your own key.')}}
 document.addEventListener('input',e=>{if(e.target.id=='key'){delete e.target.dataset.bad;e.target.setCustomValidity('')}});
 document.getElementById('dlg')?.addEventListener('close',()=>{const e=document.getElementById('key');if(!e)return;const v=e.value.trim();if(e.dataset.bad)return dropKey('Invalid TMDB key removed.');if(v!==LS('key',''))okKey(e)});
-let lib=new Map(),cur=new Map(),P=LS('prefs',{}),S={q:'',res:[],msg:'',busy:false,err:false},OP=new Set(),tt;const pf=s=>P[s]||(P[s]={});
+let lib=new Map(),cur=new Map(),P=LS('prefs',{}),S={q:'',res:[],msg:'',busy:false,err:false,f:'all'},OP=new Set(),tt;const pf=s=>P[s]||(P[s]={});
 /* Top-layer order is last-shown-on-top: re-show the toast whenever a modal opens so it is never covered by it. */
 {const sm=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){sm.call(this);const e=document.getElementById('toast');try{if(e&&e.matches(':popover-open')){e.hidePopover();e.showPopover()}}catch{}}}
 let tt2;const toast=m=>{const e=$('#toast');e.textContent=m;clearTimeout(tt);clearTimeout(tt2);try{if(e.matches(':popover-open'))e.hidePopover();e.showPopover()}catch{}void e.offsetWidth;e.classList.add('on');tt=setTimeout(()=>{e.classList.remove('on');tt2=setTimeout(()=>{try{e.hidePopover()}catch{}},350)},3800)};
@@ -535,9 +540,24 @@ const PROVIDERS={tmdb:{
   for(const a in q)u.searchParams.set(a,q[a]);
   let r;for(let n=0;;n++){await gate();r=await fetch(u,{headers:h,signal:sig});if(own&&r.status==401){dropKey('TMDB rejected your API key, so it was removed. Using the shared key.');return this.call(path,q,sig)}if(r.status!=429||n>1)break;await new Promise(o=>setTimeout(o,1000*(+r.headers.get('Retry-After')||1)))}
   if(!r.ok||(!own&&!/json/.test(r.headers.get('content-type')||'')))throw Error(own?(r.status==401?'TMDB rejected the API key.':r.status==429?'TMDB is busy, try again in a moment.':'TMDB error '+r.status):(r.status==429?'The shared key is busy. Add your own TMDB API key in Settings for unlimited use.':SH));return r.json()},
- async search(q,sig){const d=await this.call('/search/multi',{query:q,include_adult:false},sig);let c={results:[]};
-  try{c=await this.call('/search/collection',{query:q},sig)}catch(e){if(e.name=='AbortError')throw e}
-  return (c.results||[]).slice(0,3).map(x=>({id:'col:'+x.id,type:'collection',title:(x.name||'Collection').trim(),year:0,poster:IMG(x.poster_path,'w185'),rating:0,synopsis:x.overview||''})).concat(d.results.filter(x=>x.media_type=='movie'||x.media_type=='tv').map(x=>({id:x.media_type+':'+x.id,type:x.media_type,title:x.title||x.name,year:+(x.release_date||x.first_air_date||'').slice(0,4)||0,poster:IMG(x.poster_path,'w185'),rating:+(x.vote_average||0).toFixed(1),synopsis:x.overview||''})))},
+ async search(q,sig){const d=await this.call('/search/multi',{query:q,include_adult:false},sig),
+   fx=d.results.filter(x=>x.media_type=='movie'||x.media_type=='tv').map(x=>({id:x.media_type+':'+x.id,type:x.media_type,title:x.title||x.name,year:+(x.release_date||x.first_air_date||'').slice(0,4)||0,poster:IMG(x.poster_path,'w185'),rating:+(x.vote_average||0).toFixed(1),synopsis:x.overview||''})),
+   ok=p=>p.catch(e=>{if(e.name=='AbortError')throw e;return null});let cs=[];
+  try{cs=((await this.call('/search/collection',{query:q},sig)).results||[]).slice(0,5)}catch(e){if(e.name=='AbortError')throw e}
+  /* Result order, for everything in the list: (1) how well the name matches the query (exact, starts with, contains), then (2) rating (a franchise uses the average of its films),
+     (3) number of posters + backdrops, (4) revenue. Between franchises only, "are the top film results part of it" (rank-weighted) decides: franchises of one name tier trade places among the slots franchises already hold, so films and series are never moved by it. */
+  const qq=q.trim().toLowerCase(),tier=t=>{const n=String(t).toLowerCase().trim();return n==qq?3:n.startsWith(qq)?2:n.includes(qq)?1:0},
+   top=fx.filter(x=>x.type=='movie').slice(0,4),
+   [fd,cd]=cs.length?await Promise.all([Promise.all(top.map(x=>ok(this.call('/movie/'+x.id.slice(6),{},sig)))),Promise.all(cs.map(x=>ok(this.call('/collection/'+x.id,{append_to_response:'images',include_image_language:'en,null'},sig))))]):[[],[]],
+   revOf=new Map(top.map((x,k)=>[x.id,(fd[k]&&fd[k].revenue)||0])),
+   F=fx.map(x=>({t:tier(x.title),h:0,rt:x.rating||0,im:0,rv:revOf.get(x.id)||0,fr:0,r:x})),
+   R=cs.map((x,i)=>{const dd=cd[i],ps=(dd&&dd.parts)||[],im=dd&&dd.images?(dd.images.posters||[]).length+(dd.images.backdrops||[]).length:0,rs=ps.map(p=>p.vote_average).filter(Boolean),rt=rs.length?rs.reduce((u,v)=>u+v,0)/rs.length:0,cm=dd?colMap(dd):null;
+   let hit=0,rev=0;fd.forEach((f,k)=>{if(f&&f.belongs_to_collection&&f.belongs_to_collection.id==x.id){hit+=1-k/6;rev=Math.max(rev,f.revenue||0)}});
+   if(cm)CPART.set(String(x.id),cm);const title=cn(x.name||'Franchise');
+   return{t:tier(title),h:hit,rt,im,rv:rev,fr:1,r:{id:'col:'+x.id,type:'collection',title,year:0,poster:IMG(x.poster_path,'w185'),tiles:cm?cm.parts.map(p=>p.poster).filter(Boolean).slice(0,4):[],rating:+rt.toFixed(1),synopsis:x.overview||'',n:ps.length}}});
+  const B=[...F,...R].sort((a,b)=>b.t-a.t||b.rt-a.rt||b.im-a.im||b.rv-a.rv);
+  for(const tv of new Set(B.filter(o=>o.fr).map(o=>o.t))){const ix=B.map((o,i)=>o.fr&&o.t==tv?i:-1).filter(i=>i>=0),fs=ix.map(i=>B[i]).sort((a,b)=>b.h-a.h);ix.forEach((i,k)=>{B[i]=fs[k]})}
+  return B.map(o=>o.r)},
  async load(id){const[type,n]=id.split(':'),tv=type=='tv';
   const d=await this.call(`/${type}/${n}`,{append_to_response:(tv?'aggregate_credits':'credits')+',external_ids'}),cr=tv?d.aggregate_credits:d.credits;
   const t={id,type,imdb:d.imdb_id||d.external_ids?.imdb_id||'',title:d.title||d.name,year:+(d.release_date||d.first_air_date||'').slice(0,4)||0,poster:IMG(d.poster_path,'w342'),genres:(d.genres||[]).map(g=>g.name),runtime:d.runtime||d.episode_run_time?.[0]||0,rating:+(d.vote_average||0).toFixed(1),ratingSource:'TMDB',synopsis:d.overview||'',cast:cr.cast.slice(0,15).map(person),directors:(tv?d.created_by||[]:cr.crew.filter(c=>c.job=='Director')).map(person)};if(!tv)t.col=colOf(d);
@@ -550,7 +570,7 @@ let ADDERR='';/* add(id,q): q = quiet, used when many films are added at once */
 async function add(id,q){if(lib.has(id)||ADD.has(id))return;ADD.add(id);paintS();
  try{const t=await prov().load(id),dup=all().find(x=>t.imdb&&x.imdb==t.imdb);
   if(dup){DUP.set(id,dup.id);q||toast('Already in your library.')}
-  else{Object.assign(t,{status:'want'});await save(t);if(colOn(t)){const n=await colFix();q||toast('Added \u201c'+t.title+'\u201d to \u201c'+t.col.name+'\u201d.'+(n?' A group of yours with the same name now ends in (unofficial).':''))}else q||toast('Added \u201c'+t.title+'\u201d.')}}catch(e){ADDERR=e.message;q||toast(e.message)}
+  else{Object.assign(t,{status:'want'});await save(t);if(colOn(t)){const n=await colFix();q||toast('Added \u201c'+t.title+'\u201d to \u201c'+cn(t.col.name)+'\u201d.'+(n?' A group of yours with the same name now ends in (unofficial).':''))}else q||toast('Added \u201c'+t.title+'\u201d.')}}catch(e){ADDERR=e.message;q||toast(e.message)}
  ADD.delete(id);paintS();render()}
 async function refresh(t){const n=await prov().load(t.id),old=new Map(t.seasons.flatMap(s=>s.eps.map(e=>[s.n+'x'+e.n,e.w])));
  for(const s of n.seasons)for(const e of s.eps)e.w=old.get(s.n+'x'+e.n)||'';
@@ -558,9 +578,8 @@ async function refresh(t){const n=await prov().load(t.id),old=new Map(t.seasons.
 
 /* Whole collections from TMDB. CPART caches /collection/<id> for the session (never stored); COLV = collections whose missing films are shown on their group page. */
 const CPART=new Map(),COLV=new Set();
-async function colLoad(cid){cid=String(cid);if(CPART.has(cid))return CPART.get(cid);const d=await prov().call('/collection/'+cid);
- const c={id:cid,name:(d.name||'Collection').trim(),parts:(d.parts||[]).filter(x=>!x.media_type||x.media_type=='movie').map(x=>({id:'movie:'+x.id,title:x.title||'',year:+(x.release_date||'').slice(0,4)||0,poster:IMG(x.poster_path,'w342'),rating:+(x.vote_average||0).toFixed(1)}))};
- CPART.set(cid,c);return c}
+const colMap=d=>({id:String(d.id),name:cn(d.name||'Franchise'),parts:(d.parts||[]).filter(x=>!x.media_type||x.media_type=='movie').map(x=>({id:'movie:'+x.id,title:x.title||'',year:+(x.release_date||'').slice(0,4)||0,poster:IMG(x.poster_path,'w342'),rating:+(x.vote_average||0).toFixed(1)}))});
+async function colLoad(cid){cid=String(cid);if(CPART.has(cid))return CPART.get(cid);const c=colMap(await prov().call('/collection/'+cid));CPART.set(cid,c);return c}
 const cmiss=cid=>{const c=CPART.get(String(cid));return c&&COLV.has(String(cid))?c.parts.filter(x=>!lib.has(x.id)):[]};
 async function addMany(ids,name){ids=ids.filter(i=>!lib.has(i)&&!ADD.has(i));if(!ids.length)return toast('Everything in \u201c'+name+'\u201d is already in your library.');
  ADDERR='';const n0=lib.size;toast('Adding '+ids.length+' film'+(ids.length==1?'':'s')+'\u2026');await Promise.all(ids.map(i=>add(i,1)));const n=lib.size-n0;
@@ -607,23 +626,26 @@ const sn=x=>`Season ${x.s}, Ep ${x.e.n}`;
 const epl=t=>t.seasons.flatMap(s=>s.eps.map(e=>({e,s:s.n}))).sort((a,b)=>a.s-b.s||a.e.n-b.e.n);
 const nextEp=t=>epl(t).find(x=>av(x.e)&&!x.e.w),lastEp=t=>epl(t).reduce((m,x)=>x.e.w&&(!m||x.e.w>=m.e.w)?x:m,null);
 const stepper=t=>{const n=nextEp(t),l=lastEp(t),id=esc(t.id);return`<div class="stp"><button class="ib" data-a="prev" data-id="${id}"${l?'':' disabled'} title="${l?'Undo '+sn(l):'Nothing to undo'}" aria-label="${l?'Mark '+sn(l)+' as unwatched':'No watched episode to undo'}">${ICON.back}</button><button class="ib pri" data-a="next" data-id="${id}"${n?'':' disabled'} title="${n?'Mark '+sn(n)+' watched':'No more aired episodes'}" aria-label="${n?'Mark '+sn(n)+' as watched':'No more aired episodes'}">${ICON.fwd}</button></div>`};
-const mcard=(t,ro,nd,x='',pre='')=>{const w=!ro&&t.status=='watched',id=esc(t.id);return`<div class="c"${ro||nd?'':` data-mid="${id}"`}${x}><div class="pw">${pre}<a class="p" href="#/t/${id}" tabindex="-1" aria-hidden="true">${img(t)}</a>${ro?'':`<button class="wk" data-a="mwatch" data-id="${id}" aria-pressed="${w}" aria-label="${w?'Watched, mark as unwatched':'Mark as watched'}" title="${w?'Watched, click to undo':'Mark as watched'}">${ICON.check}</button>`}</div><a class="ti" href="#/t/${id}">${esc(t.title)}</a>${rl(t)}</div>`};
+const mcard=(t,ro,nd,x='',pre='',lead='')=>{const w=!ro&&t.status=='watched',id=esc(t.id);return`<div class="c"${ro||nd?'':` data-mid="${id}"`}${x}>${lead}<div class="pw">${pre}<a class="p" href="#/t/${id}" tabindex="-1" aria-hidden="true">${img(t)}</a>${ro?'':`<button class="wk" data-a="mwatch" data-id="${id}" aria-pressed="${w}" aria-label="${w?'Watched, mark as unwatched':'Mark as watched'}" title="${w?'Watched, click to undo':'Mark as watched'}">${ICON.check}</button>`}</div><a class="ti" href="#/t/${id}">${esc(t.title)}</a>${rl(t)}</div>`};
 const tvcard=t=>{const p=prog(t),id=esc(t.id);return`<div class="c"><div class="pw"><a class="p" href="#/t/${id}" tabindex="-1" aria-hidden="true">${img(t)}</a></div><a class="ti" href="#/t/${id}">${esc(t.title)}</a>${rl(t)}<div class="bar"><b style="width:${p.pct}%"></b></div><div class="m">${p.w} / ${p.n} episodes</div></div>`};
 const card=t=>t.type=='movie'?mcard(t,1):tvcard(t);
 const scard=t=>{const p=prog(t),l=lastEp(t),id=esc(t.id);return`<article class="sc" data-card="${id}"><a class="p" href="#/t/${id}" tabindex="-1" aria-hidden="true">${img(t)}</a><div class="si"><a class="ti" href="#/t/${id}">${esc(t.title)}</a>${rl(t)}<div class="m now">${l?sn(l):'Not started'}</div><div class="bar"><b style="width:${p.pct}%"></b></div><div class="m">${p.n?`${p.w} / ${p.n} episodes`:'No aired episodes yet'}</div>${stepper(t)}</div></article>`};
 /* Movie groups: a movie's optional `group` string ties it to others. A group acts like a series whose episodes are its movies. */
 /* TMDB collections. A movie's `col` is {id,name} (null = in none, undefined = not fetched yet). Once 2+ films of one collection are in the library, that collection is a locked group:
    it uses the same /g/ pages and cards as a user group, but its members are fixed (no joining another group, no renaming, no ungrouping). With only one film in the library the collection is inactive and the film can be grouped freely. */
-const colCount=()=>{if(!CC){CC=new Map();for(const t of lib.values())if(t.type=='movie'&&t.col)CC.set(t.col.id,(CC.get(t.col.id)||0)+1)}return CC},
+const cn=n=>{const t=String(n||'').trim(),r=t.replace(/\s+collection$/i,'').trim();return r||t},/* official names are shown and keyed without a trailing " Collection" */
+ colCount=()=>{if(!CC){CC=new Map();for(const t of lib.values())if(t.type=='movie'&&t.col)CC.set(t.col.id,(CC.get(t.col.id)||0)+1)}return CC},
  colOn=t=>t.type=='movie'&&!!t.col&&(colCount().get(t.col.id)||0)>1,
- colOf=d=>d.belongs_to_collection&&d.belongs_to_collection.id?{id:d.belongs_to_collection.id,name:(d.belongs_to_collection.name||'Collection').trim()}:null,
- colName=n=>[...lib.values()].some(t=>colOn(t)&&t.col.name.trim().toLowerCase()==String(n).trim().toLowerCase()),
+ colOf=d=>d.belongs_to_collection&&d.belongs_to_collection.id?{id:d.belongs_to_collection.id,name:(d.belongs_to_collection.name||'Franchise').trim()}:null,
+ colName=n=>[...lib.values()].some(t=>colOn(t)&&cn(t.col.name).toLowerCase()==String(n).trim().toLowerCase()),
  colGrp=ms=>!!ms&&ms.length>0&&ms.every(colOn),
- gname=t=>t.type!='movie'?'':colOn(t)?t.col.name.trim():(t.group||'').trim(),
+ gname=t=>t.type!='movie'?'':colOn(t)?cn(t.col.name):(t.group||'').trim(),
  OK=m=>colOn(m)?'cord':'gord';/* custom order of an official group lives in `cord`, so it never mixes with the order of a user group the film also has */
 /* Official collections are never written as groups. A film's collection is the TMDB {id,name} it carries, and membership is worked out at run time; a film's own `group` is never touched by it.
    The only thing written: if a user group has the same name as an active collection, the user group is renamed "<name> (unofficial)" so the two never merge. Returns how many groups were renamed. */
-async function colFix(){const off=new Set(all().filter(colOn).map(t=>t.col.name.trim().toLowerCase()));if(!off.size)return 0;
+async function colFix(){
+ for(const t of all().filter(colOn)){const raw='g:'+t.col.name.trim(),nw='g:'+cn(t.col.name);if(raw!=nw)for(const c of cur.values()){const x=c.items.indexOf(raw);if(x>=0){c.items[x]=nw;c.items=[...new Set(c.items)];await csave(c)}}}/* curations that used the old full name */
+ const off=new Set(all().filter(colOn).map(t=>cn(t.col.name).toLowerCase()));if(!off.size)return 0;
  const us=new Map();for(const t of all())if(t.type=='movie'&&t.group&&off.has(t.group.trim().toLowerCase())){const g=t.group.trim();(us.get(g)||us.set(g,[]).get(g)).push(t)}
  let n=0;
  for(const[g,ms] of us){if(ms.every(colOn))continue;
@@ -652,8 +674,8 @@ const gcard=g=>{const p=prog(g),n=esc(g.title),href='#/g/'+encodeURIComponent(g.
 /* Expand / collapse a group. To Watch and Catalog are drawn by the same builder (wlBody), so this is the only place it exists. Open groups are remembered in prefs.
    Collapsed: the hover button is data-a="next" (arrow forward). Open: every film of the group is an ordinary film card and the same button is data-a="prev" (arrow back). */
 const gxOn=g=>!!pf('gx')[g.title],
- gxBtn=(g,open)=>`<button class="ib gxb" data-a="${open?'prev':'next'}" data-g="${esc(g.title)}" aria-expanded="${open}" aria-label="${open?'Collapse':'Expand'} group ${esc(g.title)}" title="${open?'Collapse group':'Expand group'}">${open?ICON.back:ICON.fwd}</button>`,
- gxOpen=g=>g.movies.map(m=>mcard(m,0,0,` data-gx="${esc(g.title)}"`,gxBtn(g,true))).join('');
+ gxBtn=(g,open)=>`<button class="ib gxb${open?' gxo':''}" data-a="${open?'prev':'next'}" data-g="${esc(g.title)}" aria-expanded="${open}" aria-label="${open?'Collapse':'Expand'} group ${esc(g.title)}" title="${open?'Collapse group':'Expand group'}">${open?ICON.back:ICON.fwd}</button>`,
+ gxOpen=g=>g.movies.map((m,i)=>mcard(m,0,0,` data-gx="${esc(g.title)}"`,gxBtn(g,true)+(i?'':`<a class="gxl" href="#/g/${encodeURIComponent(g.title)}" title="${esc(g.title)}">${esc(g.title)}</a>`))).join('');
 /* To Watch and Catalog share one builder; WK picks the page ('lib' = To Watch, 'cat' = Catalog). A group only moves to the Catalog once every movie in it is watched. */
 const inCat=t=>{const n=t.type=='movie'?gname(t):'';if(n){const ms=groups().get(n)||[];return ms.length>0&&ms.every(m=>m.status=='watched')}return st(t)=='watched'},home=w=>w?['Catalog','#/catalog']:['To Watch','#/watchlist'];
 let MENU=false,KEEPH=false,WK='lib';const FK=['genre','from','to','min','max','smin','smax'],fact=()=>FK.some(k=>pf(WK)[k]);
@@ -692,13 +714,13 @@ ${tv?`<div><button data-a="refresh" data-id="${esc(t.id)}">Refresh episodes</but
 function group(raw){let name;try{name=decodeURIComponent(raw)}catch{name=raw}const ms=groups().get(name);
  if(!ms)return'<p>That group is empty or does not exist. <a href="#/watchlist">Back to To Watch</a></p>';
  const g=gobj(name,ms),lk=colGrp(ms),cid=lk&&ms.every(m=>m.col.id==ms[0].col.id)?String(ms[0].col.id):'',p=prog(g),ys=g.movies.map(m=>m.year).filter(Boolean),a=Math.min(...ys),z=Math.max(...ys),yr=ys.length?a==z?''+a:a+'\u2013'+z:'';
- return bc([home(p.pct==100),[name]])+`<div class="det" id="gdet"><div class="p gp">${gtiles(g)}</div><div id="ginfo"><h1><input class="hin" data-gr="${esc(name)}" value="${esc(name)}" aria-label="Group name" title="${lk?'Collection (from TMDB)':'Rename group'}"${lk?' readonly':''}></h1>
+ return bc([home(p.pct==100),[name]])+`<div class="det" id="gdet"><div class="p gp">${gtiles(g)}</div><div id="ginfo"><h1><input class="hin" data-gr="${esc(name)}" value="${esc(name)}" aria-label="Group name" title="${lk?'Franchise (from TMDB)':'Rename group'}"${lk?' readonly':''}></h1>
 <p class="m"><span>${p.n} movie${p.n>1?'s':''}</span>${yr?`<span>${yr}</span>`:''}${g.genres.length?`<span>${esc(g.genres.join(', '))}</span>`:''}</p>
 <div class="ed" data-card="${esc(g.id)}"><p class="big" style="margin:0">${p.w} / ${p.n} movies watched, ${p.pct}% complete</p><div class="bar"><b style="width:${p.pct}%"></b></div>
-<div><span class="m">Order</span><span class="acts"><button data-a="gorder" data-g="${esc(name)}" data-v="year" aria-pressed="${!g.custom}">Release year</button><button data-a="gorder" data-g="${esc(name)}" data-v="custom" aria-pressed="${g.custom}">Custom</button></span><span class="m">Drag a poster to reorder</span>${lk?'':`<button class="ml" data-a="ungroup" data-g="${esc(name)}">Ungroup movies</button>`}</div>${cid?cvBar(cid):''}</div></div></div><h2>Movies in this group</h2>${gGrid(g,cid)}`}
-/* Official collection page: "See entire collection" loads the films the library does not have; they sit among the others, marked as missing. */
+<div><span class="m">Order</span><span class="acts"><button data-a="gorder" data-g="${esc(name)}" data-v="year" aria-pressed="${!g.custom}">Release year</button><button data-a="gorder" data-g="${esc(name)}" data-v="custom" aria-pressed="${g.custom}">Custom</button></span><span class="m">Drag a poster to reorder</span>${cid?cvBar(cid):''}${lk?'':`<button class="ml" data-a="ungroup" data-g="${esc(name)}">Ungroup movies</button>`}</div></div></div></div><h2>Movies in this group</h2>${gGrid(g,cid)}`}
+/* Official collection page: "See entire franchise" loads the films the library does not have; they sit among the others, marked as missing. */
 const cvBar=cid=>{const on=COLV.has(cid),n=cmiss(cid).length;
- return`<div><span class="acts">${on?(n?`<button data-a="coladd" data-k="${cid}" title="Add the ${n} missing film${n==1?'':'s'} to your library">Add all</button>`:'')+`<button data-a="colhide" data-k="${cid}">Hide</button>`:`<button data-a="colsee" data-k="${cid}">See entire collection</button>`}</span>${on?`<span class="m">${n?n+' film'+(n==1?' is':'s are')+' not in your library (dashed).':'Every film of this collection is in your library.'}</span>`:''}</div>`},
+ return`<span class="acts cvi">${on?(n?`<button data-a="coladd" data-k="${cid}" title="Add the ${n} missing film${n==1?'':'s'} to your library">Add all</button>`:'')+`<button data-a="colhide" data-k="${cid}">Hide</button>`:`<button data-a="colsee" data-k="${cid}">See entire franchise</button>`}</span>${on?`<span class="m">${n?n+' film'+(n==1?' is':'s are')+' not in your library (dashed).':'Every film of this franchise is in your library.'}</span>`:''}`},
  xcard=x=>`<div class="c cx"><div class="pw"><div class="p" aria-hidden="true">${x.poster?`<img loading="lazy" alt="" src="${esc(x.poster)}">`:`<i>${esc(x.title)}</i>`}</div><button class="wk cxa" data-a="add" data-id="${esc(x.id)}" aria-label="Add ${esc(x.title)} to your library" title="Add to your library">${ICON.plus}</button></div><span class="ti">${esc(x.title)}</span><div class="m rl ro"><span>${x.year||''}</span><span class="rr">${ir(x)}</span></div><div class="m cxn">Not in library</div></div>`,
  gGrid=(g,cid)=>{const A=g.movies.map(m=>({m,h:mcard(m,0,1,` data-rid="${esc(m.id)}"`)})),B=cid?cmiss(cid).map(x=>({m:x,h:xcard(x)})):[],yr=(a,b)=>(a.m.year||9999)-(b.m.year||9999)||a.m.title.localeCompare(b.m.title);
   return`<div class="g">${(g.custom?[...A,...B.sort(yr)]:[...A,...B].sort(yr)).map(x=>x.h).join('')}</div>`};
@@ -787,14 +809,23 @@ async function cuAct(a,b){const d=b.dataset,c=cur.get(cuId());
  if(a=='pf'){CP.f=d.v;return paintCP()}
  if(a=='tog'){const q=cur.get(CP.cid);if(!q)return;q.items=q.items.includes(d.k)?q.items.filter(x=>x!=d.k):[...q.items,d.k];await csave(q);return paintCP()}
  if(!c)return;
- if(a=='gfold'){const m=pf('cuc'),k=d.k;if(m[k])delete m[k];else m[k]=1;SV('prefs',P);const sh=!!m[k];b.closest('.cug').classList.toggle('shut',sh);b.setAttribute('aria-expanded',!sh);b.title=sh?'Expand group':'Collapse group';foldSync();return}
- if(a=='fall'){const m=pf('cuc'),sh=d.v=='shut';document.querySelectorAll('.cuw .cug').forEach(g=>{const k=c.id+'|'+g.dataset.uk;if(sh)m[k]=1;else delete m[k];g.classList.toggle('shut',sh);const f=g.querySelector('.cfd');f.setAttribute('aria-expanded',!sh);f.title=sh?'Expand group':'Collapse group'});SV('prefs',P);foldSync();return}
+ if(a=='gfold'){const m=pf('cuc'),k=d.k;if(m[k])delete m[k];else m[k]=1;SV('prefs',P);const sh=!!m[k];cuAnim(b.closest('.cug'),sh);b.setAttribute('aria-expanded',!sh);b.title=sh?'Expand group':'Collapse group';foldSync();return}
+ if(a=='fall'){const m=pf('cuc'),sh=d.v=='shut';document.querySelectorAll('.cuw .cug').forEach(g=>{const k=c.id+'|'+g.dataset.uk;if(sh)m[k]=1;else delete m[k];cuAnim(g,sh);const f=g.querySelector('.cfd');f.setAttribute('aria-expanded',!sh);f.title=sh?'Expand group':'Collapse group'});SV('prefs',P);foldSync();return}
  if(a=='jump')return cuJump(true,false,true);
  if(a=='out'){c.items=c.items.filter(x=>x!=d.k);await csave(c);return render()}
  if(a=='order'){const m=d.v=='custom'?'custom':'year';if((c.order=='custom'?'custom':'year')==m)return;if(m=='custom')c.items=cunits(c).map(u=>u.id);c.order=m;await csave(c);return render()}
  if(a=='del'&&confirm('Delete the curation "'+c.title+'"? Your films and series stay in your library.')){await cdrop(c.id);location.hash='#/curations'}}
+/* Curation groups slide open and shut: each row's height, padding and opacity are animated, and 'shut' (display:none) is only applied once the collapse has finished. */
+let CUQ=false;
+function cuAnim(g,shut){const rows=[...g.querySelectorAll(':scope>.cur')];g.dataset.sh=shut?'1':'0';
+ if(CUQ||RM.matches||!rows.length||!rows[0].animate)return g.classList.toggle('shut',shut);
+ g.getAnimations?.({subtree:true}).forEach(a=>a.finish());
+ if(!shut)g.classList.remove('shut');
+ const A=rows.map(r=>{const cs=getComputedStyle(r),o={height:cs.height,paddingTop:cs.paddingTop,paddingBottom:cs.paddingBottom,borderBottomWidth:cs.borderBottomWidth,opacity:1},z={height:'0px',paddingTop:'0px',paddingBottom:'0px',borderBottomWidth:'0px',opacity:0};r.style.overflow='hidden';
+  return r.animate(shut?[o,z]:[z,o],{duration:260,easing:'cubic-bezier(.22,.8,.3,1)'}).finished.catch(()=>0).then(()=>{r.style.overflow=''})});
+ if(shut)Promise.all(A).then(()=>{if(g.dataset.sh=='1')g.classList.add('shut')})}
 /* Open on the first unwatched row (falls back to the last watched one when everything is done). If that row sits in a collapsed group, land on the group's header. */
-function cuJump(sm,nf,ex){let el=$('.cuw [data-up]')||$('.cuw [data-last]');if(!el)return;if(ex){const g=el.closest('.cug');if(g&&g.classList.contains('shut'))g.querySelector('.cfd')?.click()}if(!el.offsetParent)el=el.closest('.cug')?.querySelector('.cuh')||el;
+function cuJump(sm,nf,ex){let el=$('.cuw [data-up]')||$('.cuw [data-last]');if(!el)return;if(ex){const g=el.closest('.cug');if(g&&g.classList.contains('shut')){CUQ=true;try{g.querySelector('.cfd')?.click()}finally{CUQ=false}}}if(!el.offsetParent)el=el.closest('.cug')?.querySelector('.cuh')||el;
  const off=($('header').offsetHeight||0)+($('.cus')?.offsetHeight||0)+12,y=Math.max(0,el.getBoundingClientRect().top+scrollY-off);
  scrollTo({top:y,behavior:sm&&!RM.matches?'smooth':'auto'});
  if(!nf&&!RM.matches)el.animate([{background:'color-mix(in srgb,var(--acc) 16%,transparent)'},{background:'transparent'}],{duration:1400,easing:'ease-out'})}
@@ -863,19 +894,55 @@ function cuNav(){const el=$('#cunav');if(!el)return;const L=[...cur.values()].so
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('.nvm a');if(a){a.closest('.nv').classList.add('shut');a.blur()}});
 document.addEventListener('mouseover',e=>{const n=$('.nv.shut');if(n&&!n.contains(e.target))n.classList.remove('shut')});
 const fsel=el=>{const d=el.dataset,q=['set','a','v','id','k','g','s','i'].filter(k=>d[k]!=null).map(k=>`[data-${k}="${CSS.escape(d[k])}"]`).join('');return q&&el.tagName.toLowerCase()+q};
+/* FREE SPACE BELOW EVERY PAGE. RULE FOR ANY FUTURE EDIT (new pages, new lists, anything that changes page height): keep it working like this.
+   1. Every page that scrolls gets 1/3 of the window height of empty room under its content (main's bottom padding is calc(base + var(--sp))). A page that already fits without scrolling gets none.
+   2. Never change the page's content directly when it can shrink or grow: wrap the change in keepY(() => ...) so the scroll position stays exactly where it was (render() already does this).
+   3. If a change shortens the page while the reader is looking at the bottom (for example collapsing an open group), room() keeps the extra space so nothing jumps. That extra
+      is given back only while the reader scrolls up (the scroll listener below), so when they scroll down again it is back to 1/3. */
+let SP=0,LY=0;
+function room(){const m=$('#app'),H=document.documentElement.scrollHeight-SP;let w=H>innerHeight?Math.round(innerHeight/3):0;if(w)w=Math.max(w,scrollY+innerHeight-H);if(w!=SP){SP=w;m.style.setProperty('--sp',w+'px')}}
+function keepY(fn){const y=scrollY;SP+=innerHeight;$('#app').style.setProperty('--sp',SP+'px');fn();scrollTo(0,y);room()}
+new ResizeObserver(room).observe($('#app'));addEventListener('resize',room);addEventListener('scroll',()=>{const y=scrollY;if(y<LY)room();LY=y},{passive:true});
 function render(){let[r,...a]=(location.hash.slice(2)||'watchlist').split('/');if(!Object.hasOwn(V,r)){r='watchlist';a=[];history.replaceState(null,'','#/watchlist')}
  WK=r=='catalog'?'cat':'lib';const app=$('#app'),ae=document.activeElement,fk=ae&&app.contains(ae)?fsel(ae):'';
  if(KEEPH)KEEPH=false;else app.style.minHeight='';
  document.querySelectorAll('nav a').forEach(x=>x.classList.toggle('on',x.dataset.r==(r=='c'?'curations':r)));{const o=document.querySelector('nav a.on'),l=document.getElementById('hl');if(l)l.textContent=o?o.textContent:''}
- try{app.innerHTML=V[r](a.join('/'))}catch(e){app.innerHTML='<p>'+esc(e.message)+'</p>'}kwBar();
+ keepY(()=>{try{app.innerHTML=V[r](a.join('/'))}catch(e){app.innerHTML='<p>'+esc(e.message)+'</p>'}});kwBar();
  fitG();cuNav();if(fk)app.querySelector(fk)?.focus({preventScroll:true});colFill()}
-/* Open groups: a film whose previous film of the same group sits on the row above gets its clue on top instead of on the left. */
+/* Expanding / collapsing a group in To Watch and Catalog: the page is redrawn as before, then every card that moved glides from its old spot (FLIP) and the cards that appear unfold out of the spot of the group card (or fold into the first film when collapsing). */
+function gxAnim(w,gn,open){const draw=()=>keepY(()=>{w.innerHTML=wlBody()});
+ if(RM.matches||!w.animate)return draw();
+ const key=c=>c.dataset.mid?'m:'+c.dataset.mid:c.dataset.gname!=null?'g:'+c.dataset.gname:'',B=new Map();
+ w.querySelectorAll('.c').forEach(c=>{const k=key(c);if(k)B.set(k,c.getBoundingClientRect())});
+ const org=open?B.get('g:'+gn):[...w.querySelectorAll('.c[data-gx]')].filter(c=>c.dataset.gx==gn).map(c=>B.get(key(c)))[0];
+ draw();
+ const ease='cubic-bezier(.22,.8,.3,1)';let n=0;
+ w.querySelectorAll('.c').forEach(c=>{const k=key(c),r=c.getBoundingClientRect(),b=B.get(k);
+  if(b){const dx=b.left-r.left,dy=b.top-r.top;if(Math.abs(dx)+Math.abs(dy)>1)c.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:320,easing:ease})}
+  else if(org){const dx=org.left-r.left,dy=org.top-r.top,d=Math.min(n++,8)*28;c.animate([{transform:`translate(${dx}px,${dy}px) scale(.82)`,opacity:0},{transform:'none',opacity:1}],{duration:340,delay:d,easing:ease,fill:'backwards'})}
+ })}
+/* Open groups are drawn as a reddish band behind their films. Corners: fully round where the group really starts or ends, only slightly round where the group is cut by a line break (it goes on in the next / previous row). */
 function gxLayout(){const M=new Map();document.querySelectorAll('#wlbody .c[data-gx]').forEach(c=>{const k=c.dataset.gx;(M.get(k)||M.set(k,[]).get(k)).push(c)});
- for(const L of M.values())L.forEach((c,i)=>c.toggleAttribute('data-gt',i>0&&c.offsetTop>L[i-1].offsetTop+4))}
+ for(const [k,L] of M){const gap=parseFloat(getComputedStyle(L[0].parentNode).columnGap)||22,edge=Math.round(gap*.35),inner=gap/2+.5;
+  L.forEach((c,i)=>{const cs=i>0&&c.offsetTop>L[i-1].offsetTop+4,ce=i<L.length-1&&L[i+1].offsetTop>c.offsetTop+4,end=i==L.length-1||ce;
+   /* same padding on every side (top and bottom match the outer left/right); only the joins between neighbours in one row reach half the gap */
+   c.style.setProperty('--el',(i==0||cs?edge:inner)+'px');c.style.setProperty('--er',(end?edge:inner)+'px');c.style.setProperty('--gt',edge+'px');
+   c.style.setProperty('--rl',i==0?'1.1rem':cs?'.2rem':'0');c.style.setProperty('--rr',i==L.length-1?'1.1rem':ce?'.2rem':'0')});
+  gxColor(k,L)}}
+/* Average colour of a group's posters (read from small copies of the images; if the browser blocks that, the band stays neutral). */
+const GCOL=new Map();
+function gxColor(k,L){const set=c=>document.querySelectorAll('#wlbody .c[data-gx]').forEach(e=>{if(e.dataset.gx==k)e.style.setProperty('--gc',c)}),
+ urls=L.map(e=>e.querySelector('.p img')).filter(Boolean).map(i=>(i.currentSrc||i.src).replace(/\/w\d+\//,'/w92/'));
+ if(!urls.length)return;const key=urls.join('|'),h=GCOL.get(k);
+ if(h&&h.key==key){if(h.c)set(h.c);return}
+ GCOL.set(k,{key,c:''});
+ Promise.all(urls.map(u=>new Promise(r=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>r(im);im.onerror=()=>r(null);im.src=u}))).then(ims=>{
+  try{const cv=document.createElement('canvas');cv.width=16;cv.height=24;const x=cv.getContext('2d',{willReadFrequently:true});let R=0,G=0,B=0,n=0;
+   for(const im of ims){if(!im)continue;x.clearRect(0,0,16,24);x.drawImage(im,0,0,16,24);const d=x.getImageData(0,0,16,24).data;let r=0,g=0,b=0,p=0;for(let q=0;q<d.length;q+=4)if(d[q+3]>127){r+=d[q];g+=d[q+1];b+=d[q+2];p++}if(p){R+=r/p;G+=g/p;B+=b/p;n++}}
+   if(!n)return;const c=`rgb(${Math.round(R/n)},${Math.round(G/n)},${Math.round(B/n)})`;GCOL.set(k,{key,c});set(c)}catch(e){}})}
 {let r=0;const go=()=>{cancelAnimationFrame(r);r=requestAnimationFrame(gxLayout)};new MutationObserver(go).observe($('#app'),{childList:true,subtree:true});addEventListener('resize',go)}
 /* Group page: the poster grid is sized to the height of the details beside it. */
 function fitG(){const d=$('#gdet'),i=$('#ginfo');if(!d||!i)return;d.style.gridTemplateColumns='';if(matchMedia('(max-width:680px)').matches)return;for(let k=0;k<3;k++)d.style.gridTemplateColumns=Math.max(110,Math.min(d.clientWidth*.4,Math.round(i.offsetHeight*2/3)))+'px 1fr'}
-const room=()=>{const m=$('main');m.classList.remove('rm');if(document.documentElement.scrollHeight>innerHeight)m.classList.add('rm')};new ResizeObserver(room).observe($('#app'));addEventListener('resize',room);
 addEventListener('hashchange',()=>{closeS();scrollTo(0,0);render();afterNav()});
 document.addEventListener('toggle',e=>{const k=e.target.dataset?.k;if(k)e.target.open?OP.add(k):OP.delete(k)},true);
 
@@ -883,13 +950,17 @@ document.addEventListener('toggle',e=>{const k=e.target.dataset?.k;if(k)e.target
 const SR={cache:new Map(),seq:0,ac:null,tm:0,fl:null},DEBOUNCE=380;
 function paintS(){const el=$('#sres');if(!el)return;$('.sw').classList.toggle('busy',S.busy);
  const setb=' <button data-a="settings">Open settings</button>';let h='';
+ const f=S.f||'all',L=f=='all'?S.res:S.res.filter(r=>r.type==f),tb=$('#stabs');/* All / Films / Series / Franchise: only shown once something is typed */
+ if(tb){tb.hidden=!S.q;if(!tb.children.length)tb.innerHTML=[['all','All'],['movie','Films'],['tv','Series'],['collection','Franchise']].map(([v,l])=>`<button data-a="sf" data-v="${v}" aria-pressed="false">${l}</button>`).join('');tb.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==f))}
  if(S.err)h=`<p class="m pd">${esc(S.msg)}${/API key/.test(S.msg)?setb:''}</p>`;
  else if(!S.q)h=`<p class="m pd">Start typing to search films and series.</p>`;
- else if(S.res.length)h=S.res.map(sitem).join('');
- else if(!S.busy)h=`<p class="m pd">No films, series or collections found for \u201c${esc(S.q)}\u201d.</p>`;
- el.innerHTML=h;el.classList.toggle('stale',S.busy&&S.res.length>0)}
-const scol=r=>{const cid=r.id.slice(4),n=all().filter(t=>t.col&&t.col.id==cid).length,busy=ADD.has(r.id),id=esc(r.id);
- return`<div class="res"><div class="p">${r.poster?`<img loading="lazy" alt="" src="${esc(r.poster)}">`:''}</div><div><div class="ti">${esc(r.title)}</div><div class="m"><span class="tag">Collection</span>${n?`<span>${n} already in library</span>`:''}</div>${r.synopsis?`<p class="cl">${esc(r.synopsis)}</p>`:''}</div><button data-a="addcol" data-id="${id}"${busy?' disabled':''} aria-label="Add every film of ${esc(r.title)} to your library">${busy?'Adding\u2026':'Add all'}</button></div>`};
+ else if(L.length)h=L.map(sitem).join('');
+ else if(!S.busy)h=`<p class="m pd">${S.res.length?'Nothing in this tab for':'No films, series or franchises found for'} \u201c${esc(S.q)}\u201d.</p>`;
+ /* A new query, tab or result set starts at the top; repaints of the same list (adding a film, the busy flag) keep the scroll position. */
+ const y=el.scrollTop,k=S.q+'|'+f+'|'+(S.err?1:0),nw=el._k!==k||el._r!==S.res;el._k=k;el._r=S.res;
+ el.innerHTML=h;el.scrollTop=nw?0:y;el.classList.toggle('stale',S.busy&&S.res.length>0)}
+const scol=r=>{const cid=r.id.slice(4),own=all().filter(t=>t.col&&t.col.id==cid),n=own.length,gn=n?gname(own[0]):'',busy=ADD.has(r.id),id=esc(r.id);
+ return`<div class="res"><div class="p${r.tiles&&r.tiles.length>1?' gp':''}">${r.tiles&&r.tiles.length>1?r.tiles.map(u=>`<img loading="lazy" alt="" src="${esc(u)}">`).join(''):r.poster?`<img loading="lazy" alt="" src="${esc(r.poster)}">`:''}</div><div><div class="ti">${esc(r.title)}</div><div class="m"><span class="tag">Franchise</span>${r.n?`<span>${r.n} films</span>`:''}${n?`<span>${n} in library</span>`:''}</div>${r.synopsis?`<p class="cl">${esc(r.synopsis)}</p>`:''}</div>${n&&gn?`<a class="m" href="#/g/${encodeURIComponent(gn)}">In library</a>`:`<button data-a="addcol" data-id="${id}"${busy?' disabled':''} aria-label="Add every film of ${esc(r.title)} to your library">${busy?'Adding\u2026':'Add all'}</button>`}</div>`};
 const sitem=r=>{if(r.type=='collection')return scol(r);const il=lib.has(r.id)?r.id:DUP.get(r.id),id=esc(r.id);
  return`<div class="res"><div class="p">${r.poster?`<img loading="lazy" alt="" src="${esc(r.poster)}">`:''}</div><div><div class="ti">${esc(r.title)}</div><div class="m"><span class="tag${r.type=='tv'?' tv':''}">${r.type=='tv'?'Series':'Film'}</span>${r.year?`<span>${r.year}</span>`:''}${r.rating?`<span title="TMDB rating">\u2605 ${r.rating}</span>`:''}</div>${r.synopsis?`<p class="cl">${esc(r.synopsis)}</p>`:''}</div>${il?`<a class="m" href="#/t/${esc(il)}">In library</a>`:`<button data-a="add" data-id="${id}"${ADD.has(r.id)?' disabled':''} aria-label="Add ${esc(r.title)} to your library">${ADD.has(r.id)?'Adding\u2026':'Add'}</button>`}</div>`};
 function onQ(v){const q=v.trim(),key=q.toLowerCase().replace(/\s+/g,' '),my=++SR.seq;S.q=q;S.err=false;clearTimeout(SR.tm);SR.ac?.abort();SR.fl=null;
@@ -901,9 +972,9 @@ function onQ(v){const q=v.trim(),key=q.toLowerCase().replace(/\s+/g,' '),my=++SR
   catch(x){if(x.name=='AbortError'||my!==SR.seq)return;S.res=[];S.msg=x.message;S.err=true}
   S.busy=false;paintS()};
  SR.fl=run;SR.tm=setTimeout(run,DEBOUNCE)}
-function openS(){const d=$('#sdlg');if(d.open)return;$('#q').value='';Object.assign(S,{q:'',res:[],msg:'',busy:false,err:false});paintS();d.showModal();$('#q').focus()}
+function openS(){const d=$('#sdlg');if(d.open)return;$('#q').value='';Object.assign(S,{q:'',res:[],msg:'',busy:false,err:false,f:'all'});paintS();d.showModal();$('#q').focus()}
 const closeS=()=>{const d=$('#sdlg');if(d.open)d.close()};
-const resetS=()=>{SR.seq++;clearTimeout(SR.tm);SR.ac?.abort();SR.fl=null;Object.assign(S,{q:'',res:[],msg:'',busy:false,err:false})};
+const resetS=()=>{SR.seq++;clearTimeout(SR.tm);SR.ac?.abort();SR.fl=null;Object.assign(S,{q:'',res:[],msg:'',busy:false,err:false,f:'all'})};
 
 /* Progress animation: bar grows from its old width, current-episode text fades in. */
 const RM=matchMedia('(prefers-reduced-motion:reduce)');
@@ -922,7 +993,7 @@ function menuSync(reset){const dot=$('.sortbtn .dot');if(dot)dot.hidden=!fact();
  const fl=m.querySelector('.flt'),cb=fl&&fl.querySelector('[data-a=clearf]');if(fl){if(fact()&&!cb)fl.insertAdjacentHTML('beforeend','<button data-a="clearf">Clear filters</button>');else if(!fact()&&cb)cb.remove()}}
 const setp=(el,v)=>{const[s,k]=el.dataset.set.split('.');pf(s)[k]=v;SV('prefs',P);
  if(s=='st'&&k=='gt'&&$('#gbw'))return gbSwap(v);
- if((s=='lib'||s=='cat')&&$('#wlbody')&&el.closest('.menu')){menuSync();return swap($('#wlbody'),wlBody())}
+ if((s=='lib'||s=='cat')&&$('#wlbody')&&el.closest('.menu')){menuSync();return keepY(()=>swap($('#wlbody'),wlBody()))}
  render()};
 const closeMenu=f=>{if(!MENU)return;MENU=false;const m=$('.menu:not(.out)');if(m){m.classList.remove('in');m.classList.add('out');setTimeout(()=>m.remove(),160)}const b=$('.sortbtn');b?.setAttribute('aria-expanded','false');if(f)b?.focus()};
 document.addEventListener('click',async e=>{if(MENU&&!e.target.closest('.sw2'))closeMenu();
@@ -936,7 +1007,7 @@ document.addEventListener('click',async e=>{if(MENU&&!e.target.closest('.sw2'))c
  if(a=='settings'){closeS();paintSet();return $('#dlg').showModal()}
  if(a=='theme'){const n=document.documentElement.dataset.t=='dark'?'light':'dark';document.documentElement.dataset.t=localStorage.th=n;return}
  if(a=='menu'){if(MENU)return closeMenu();MENU=true;b.setAttribute('aria-expanded','true');const w=b.closest('.sw2');w.insertAdjacentHTML('beforeend',menuHTML(pf(WK)));w.querySelector('.menu:not(.out)').classList.add('in');return}
- if(a=='clearf'){for(const k of FK)delete pf(WK)[k];SV('prefs',P);if($('#wlbody')&&$('.menu')){menuSync(true);return swap($('#wlbody'),wlBody())}return render()}
+ if(a=='clearf'){for(const k of FK)delete pf(WK)[k];SV('prefs',P);if($('#wlbody')&&$('.menu')){menuSync(true);return keepY(()=>swap($('#wlbody'),wlBody()))}return render()}
  if(a=='opensearch')return openS();
  if(a=='closesearch')return closeS();
  if(a=='update')return showUpd();
@@ -944,15 +1015,16 @@ document.addEventListener('click',async e=>{if(MENU&&!e.target.closest('.sw2'))c
  if(a=='export')return xExport();
  if(a=='add')return add(id);
  if(a=='addcol')return addCol(id);
- if((a=='next'||a=='prev')&&gn!=null){const m=pf('gx');if(a=='next')m[gn]=1;else delete m[gn];SV('prefs',P);const w=$('#wlbody');return w?void(w.innerHTML=wlBody()):render()}
- if(a=='colsee'){b.disabled=true;b.textContent='Loading\u2026';try{await colLoad(k);COLV.add(k);render()}catch(x){toast(x.message);b.disabled=false;b.textContent='See entire collection'}return}
+ if(a=='sf'){S.f=v;return paintS()}
+ if((a=='next'||a=='prev')&&gn!=null){const m=pf('gx');if(a=='next')m[gn]=1;else delete m[gn];SV('prefs',P);const w=$('#wlbody');return w?gxAnim(w,gn,a=='next'):render()}
+ if(a=='colsee'){b.disabled=true;b.textContent='Loading\u2026';try{await colLoad(k);COLV.add(k);render()}catch(x){toast(x.message);b.disabled=false;b.textContent='See entire franchise'}return}
  if(a=='colhide'){COLV.delete(k);return render()}
  if(a=='coladd'){const c=CPART.get(k);return c&&addMany(cmiss(k).map(x=>x.id),c.name)}
  if(a=='sec'){const c=pf('col');c[k]=!c[k];SV('prefs',P);b.setAttribute('aria-expanded',!c[k]);b.closest('section').querySelector('.sbody').hidden=!!c[k];return}
  if(a=='fold'){const A=$('#app'),y=scrollY;KEEPH=true;A.style.minHeight=A.offsetHeight+'px';OP.has(k)?OP.delete(k):OP.add(k);render();return scrollTo(0,y)}
  if(a=='gcancel')return $('#gdlg').close();
  if(a=='gcreate'){const nm=$('#gname').value.trim();if(!nm)return $('#gname').focus();const to=[...groups().keys()].find(x=>x.toLowerCase()==nm.toLowerCase())||nm;
-  if(colName(to)){toast('That name belongs to a collection. Pick another name.');return $('#gname').focus()}
+  if(colName(to)){toast('That name belongs to a franchise. Pick another name.');return $('#gname').focus()}
   for(const x of GP){const m=lib.get(x);if(m&&!colOn(m)){m.group=to;delete m.gord;await save(m)}}$('#gdlg').close();render();return toast('Grouped under \u201c'+to+'\u201d.')}
  if(a=='gorder'){const ms=[...lib.values()].filter(x=>gname(x)==gn);if(!ms.length)return;const g=gobj(gn,ms);
   if(v=='custom'){if(g.custom)return;for(const[n,m]of g.movies.entries()){m[OK(m)]=n;await save(m)}}else{if(!g.custom)return;for(const m of ms){delete m[OK(m)];await save(m)}}
@@ -978,7 +1050,7 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape'&&MENU)closeMenu(true)
  if(e.key=='Enter'&&e.target.id=='q'&&SR.fl){e.preventDefault();clearTimeout(SR.tm);SR.fl()}});
 let ft;document.addEventListener('input',e=>{const el=e.target;if(el.id=='slugmap')return SV('slugmap',el.value);if(el.id=='q')return onQ(el.value);
  if(el.id=='cq'){CP.q=el.value;return paintCP()}
- if(el.dataset.live!=null){clearTimeout(ft);ft=setTimeout(()=>{const[s,k]=el.dataset.set.split('.');pf(s)[k]=el.value;SV('prefs',P);const w=$('#wlbody');if(w)w.innerHTML=wlBody();menuSync()},300)}});
+ if(el.dataset.live!=null){clearTimeout(ft);ft=setTimeout(()=>{const[s,k]=el.dataset.set.split('.');pf(s)[k]=el.value;SV('prefs',P);const w=$('#wlbody');if(w)keepY(()=>{w.innerHTML=wlBody()});menuSync()},300)}});
 document.addEventListener('change',async e=>{const el=e.target;
  if(el.dataset.set)return el.dataset.live!=null?0:setp(el,el.value);
  if(el.dataset.cun!=null){const c=cur.get(el.dataset.cun),n=el.value.trim();if(!c)return;if(!n){el.value=c.title;return}c.title=n;await csave(c);return render()}
@@ -988,7 +1060,7 @@ document.addEventListener('change',async e=>{const el=e.target;
   if(v=='__new'){GP=[t.id];$('#gname').value='';$('#gdsub').textContent='\u201c'+t.title+'\u201d';$('#gdlg').showModal();$('#gname').focus();return}
   t.group=v;delete t.gord;await save(t);return render()}
  if(el.dataset.gr!=null){const old=el.dataset.gr,nn=el.value.trim();if(!nn||nn==old||colGrp(groups().get(old))){el.value=old;return}
-  if(colName(nn)){toast('That name belongs to a collection. Pick another name.');el.value=old;return}
+  if(colName(nn)){toast('That name belongs to a franchise. Pick another name.');el.value=old;return}
   const to=[...groups().keys()].find(k=>k!=old&&k.toLowerCase()==nn.toLowerCase())||nn;
   for(const m of groups().get(old)||[]){m.group=to;await save(m)}for(const c of cur.values()){const x=c.items.indexOf('g:'+old);if(x>=0){c.items[x]='g:'+to;c.items=[...new Set(c.items)];await csave(c)}}location.hash='#/g/'+encodeURIComponent(to);return}
  if(el.id=='key')return okKey(el);
@@ -1071,7 +1143,7 @@ $('#sic').innerHTML=ICON.search;$('[data-a=closesearch]').innerHTML=ICON.x;$('#c
    1. Delete the old notes in UPD.n and write only the changes made since the last version, as short plain sentences.
    2. Change UPD.v to a new value (e.g. the date, add .2 for a second change on the same day), otherwise the popup will not show again.
    Do not add a changelog anywhere else. */
-const UPD={v:'2026-12-13.2',n:['<b>Collections never merge with your groups.</b> If a group of yours has the same name as an official collection, yours now ends in (unofficial). Collections are worked out on the fly and are no longer written into your films.','<b>Open a group.</b> In To Watch and Catalog, hover a group and use the arrow to show its films as normal cards, marked by a line on their left (or on top when the group continues from the row above). The arrow back closes it.','<b>Search finds whole collections.</b> Add all films of a collection at once.','<b>See entire collection.</b> On a collection page, load the films you do not have (dashed), then Add all or Hide.']};
+const UPD={v:'2026-12-14.3',n:['<b>Open groups, round two.</b> The group name now sits on the top left of the first poster, and the band and name take the average colour of the group’s posters instead of red, with even padding all round. Scrolling in the search popup is calmer: results stay put while a search is running, and a new search starts at the top.','<b>Franchise polish.</b> Franchises in search show “In library” as soon as one film is in your library, and their ranking no longer pushes series down. “See entire franchise” sits next to “Drag a poster to reorder”. Open groups have a bigger name at the top left, tidier backgrounds that no longer overlap, and groups now slide open and shut in To Watch, Catalog and Curations.','<b>Franchises.</b> Collections are now called Franchises, and the word “Collection” is hidden from their names. Search has All, Films, Series and Franchise tabs, and franchises are ranked by popularity.','<b>Open groups</b> now sit on a soft reddish background with the group name running up the side.','<b>Room below every page.</b> Pages that scroll get a third of a screen of empty space at the bottom, and the page stays where it was when something changes.']};
 function showUpd(){$('#ulist').innerHTML=UPD.n.map(x=>'<li>'+x+'</li>').join('');localStorage.cjupd=UPD.v;$('#udlg').showModal()}
 setTimeout(()=>{const k=localStorage.cjupd;if(k!=UPD.v&&(k||LS('key','')))showUpd();else if(!k)localStorage.cjupd=UPD.v},700);
 function xExport(code){const u=URL.createObjectURL(new Blob([JSON.stringify({app:'cinema-journal',version:2,...(code?{syncCode:code}:{}),titles:all(),curations:[...cur.values()],settings:{tmdbKey:LS('key',''),openIn:LS('openin',[]),slugMap:LS('slugmap','&:amp'),theme:localStorage.th||document.documentElement.dataset.t,prefs:P}},null,1)],{type:'application/json'})),x=document.createElement('a');x.href=u;x.download='cinema-journal-'+T0+'.json';x.click();URL.revokeObjectURL(u)}
