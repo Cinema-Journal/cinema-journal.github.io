@@ -43,9 +43,9 @@ input[type=number]{width:4.4rem}option{background:var(--bg)}:focus-visible{outli
 .bar{height:3px;background:var(--ln);margin:.4rem 0}.bar b{display:block;height:100%;background:var(--acc)}
 .det{display:grid;grid-template-columns:minmax(150px,270px) 1fr;gap:2.6rem;margin-top:1.5rem}.det h1{margin-top:0}.syn{max-width:62ch}.big{font-size:1.5rem}
 .ed{margin:1.6rem 0;padding:1.2rem 0;border-block:1px solid var(--ln);display:flex;flex-direction:column;gap:.8rem}.ed>div{display:flex;gap:1.6rem;flex-wrap:wrap;align-items:center}
-details{border-bottom:1px solid var(--ln)}summary{cursor:pointer;padding:.9rem 0;list-style:none}summary .ti{font-size:1.4rem;margin-right:1rem}summary::marker{display:none}
-.sb{padding-bottom:1rem;animation:o .25s}@keyframes o{from{opacity:0}}.ep{display:grid;grid-template-columns:2.2rem 1fr 6.5rem 4.5rem 2.2rem;gap:.5rem;padding:.35rem 0;border-top:1px solid var(--ln);align-items:center}
-.ck{width:1.35rem;height:1.35rem;padding:0;line-height:1}.ls{list-style:none;padding:0}.ls li{display:flex;justify-content:space-between;gap:1rem;border-bottom:1px solid var(--ln);padding:.4rem 0}
+details{border-bottom:1px solid var(--ln)}details:has(+h2){border-bottom:0}summary{cursor:pointer;padding:.9rem 0;list-style:none}summary .ti{font-size:1.4rem;margin-right:1rem}summary::marker{display:none}
+.sb{padding-bottom:1rem}@keyframes o{from{opacity:0}}.ep{display:grid;grid-template-columns:2.2rem 1fr 6.5rem 4.5rem 2.2rem;gap:.5rem;padding:.35rem 0;border-top:1px solid var(--ln);align-items:center}
+.ck{width:1.35rem;height:1.35rem;padding:0;line-height:1}.ls{list-style:none;padding:0}.ls li{display:flex;justify-content:space-between;gap:1rem;padding:.4rem 0}.ls li+li{border-top:1px solid var(--ln)}/* dividers sit only BETWEEN rows; a list's last row has none, so it never doubles up with the next heading's line */
 .res{display:grid;grid-template-columns:64px 1fr auto;gap:1.2rem;padding:1rem 0;border-bottom:1px solid var(--ln);align-items:start}.res .p{box-shadow:none}.res p{margin:.3rem 0 0;font-size:.95rem}
 .fc{display:grid;grid-template-columns:48px 1fr auto;gap:1.1rem;padding:.9rem 0;border-bottom:1px solid var(--ln);align-items:center;list-style:none}.fc .p{aspect-ratio:3/4;box-shadow:none}.fc .big{font-size:2rem}.fc .m{margin:0}
 .bars{display:grid;grid-template-columns:5rem 1fr 2rem;gap:.5rem 1rem;align-items:center;max-width:640px}.stat{display:flex;gap:3rem;flex-wrap:wrap}.stat .big{font-size:2.2rem;margin:0}
@@ -53,7 +53,7 @@ dialog{background:var(--bg);color:var(--ink);border:1px solid var(--ln);max-widt
 /* Popup (dialog) animation: fade + small rise on open, quicker fade on close. Pure CSS, applies to every dialog; browsers without discrete-transition support just show/hide instantly. */
 dialog{opacity:0;transform:translateY(12px) scale(.98);transition:opacity .16s ease-in,transform .16s ease-in,overlay .16s allow-discrete,display .16s allow-discrete}
 dialog[open]{opacity:1;transform:none;transition:opacity .26s ease-out,transform .3s cubic-bezier(.22,.8,.3,1),overlay .3s allow-discrete,display .3s allow-discrete}
-@starting-style{dialog[open]{opacity:0;transform:translateY(12px) scale(.98)}dialog[open]::backdrop{background:#0000}}dialog,dialog :is(#sres,#cpres,textarea){overscroll-behavior:contain}html{scrollbar-gutter:stable}html:has(dialog:modal){overflow:hidden}
+@starting-style{dialog[open]{opacity:0;transform:translateY(12px) scale(.98)}dialog[open]::backdrop{background:#0000}}dialog,dialog :is(#sres,#cpres,textarea){overscroll-behavior:contain}html{scrollbar-gutter:stable;overflow-y:scroll}html:has(dialog:modal){--sbt:transparent}html:has(dialog:modal)::-webkit-scrollbar-thumb{background:transparent}/* popup open: the page scrollbar stays in layout (so nothing shifts) but goes invisible; scrolling is held in place by the guard script */
 code{font:.8rem/1.4 ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-style:normal;color:var(--acc);background:var(--pap);border:1px solid var(--ln);border-radius:3px;padding:.05em .4em;white-space:nowrap}
 .ph{display:grid;grid-template-columns:max-content 1fr;gap:.45rem .9rem;align-items:baseline;margin:.5rem 0 0;font-size:.92rem;color:var(--mut)}.ph dt,.ph dd{margin:0}.ph dd{font-style:italic}
 #toast{position:fixed;left:50%;bottom:1.4rem;transform:translate(-50%,2rem);background:var(--ink);color:var(--bg);padding:.5rem 1.2rem;border-radius:2px;opacity:0;transition:.3s;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}
@@ -104,8 +104,8 @@ button:disabled{opacity:.35;cursor:default}button:disabled:hover{border-color:va
 .acts{display:flex;flex-wrap:wrap;gap:.6rem}.acts>*{display:inline-flex;align-items:center;justify-content:center}.btn:hover{border-color:var(--acc)}
 .nt{border-top:0;margin-top:1rem;padding-top:0}
 .fb{display:flex;align-items:center;gap:.4rem;width:100%;font:inherit;border:0;border-radius:0;padding:0;text-align:left}.fb:hover{color:var(--acc)}.fb:disabled{opacity:1;cursor:default}.fb:disabled:hover{color:inherit}
-.chev{margin-left:auto;color:var(--mut);transition:transform .2s}.fb[aria-expanded=true] .chev,.gl[aria-expanded=true] .chev{transform:rotate(180deg)}
-.cp{display:block;margin:.2rem 0 0}.cp .fc{display:grid;grid-template-columns:76px 1fr auto;gap:1.1rem;padding:.7rem 0}.cp .fc:last-child{border-bottom:0}.cp .fc .p{aspect-ratio:2/3}.cp .fc .ti{display:block;font-size:1.2rem;text-decoration:none}.cp .fc .ti:hover{color:var(--acc)}.cp .fc .m{font-size:.8rem;line-height:1.35}.cp .fc .big{font-size:1.15rem}
+.chev{margin-left:auto;color:var(--mut);transition:transform .26s cubic-bezier(.22,.8,.3,1)}.ls li[hidden]{display:none}.fb[aria-expanded=true] .chev,.gl[aria-expanded=true] .chev{transform:rotate(180deg)}
+.cp{display:block;margin:.2rem 0 0}.cp .fc{display:grid;grid-template-columns:76px 1fr auto;gap:1.1rem;padding:.7rem 0}.cp .fc{border-bottom:0}.cp .fc+.fc{border-top:1px solid var(--ln)}.cp .fc .p{aspect-ratio:2/3}.cp .fc .ti{display:block;font-size:1.2rem;text-decoration:none}.cp .fc .ti:hover{color:var(--acc)}.cp .fc .m{font-size:.8rem;line-height:1.35}.cp .fc .big{font-size:1.15rem}
 .gb{grid-template-columns:max-content 1fr 2rem;max-width:720px;row-gap:.35rem}.gl{display:flex;align-items:center;white-space:nowrap;gap:.3rem;font:inherit;border:0;border-radius:0;padding:0;text-align:left}.gl:hover{color:var(--acc)}.gl .chev{width:.9rem;height:.9rem;margin-left:.2rem}.gt{grid-column:1/-1;margin:-.1rem 0 .5rem;font-size:.85rem;line-height:1.45}
 /* Rating line: year left, database rating and personal rating right. On hover the stars open inline beside the person icon (the official rating steps aside to make room). */
 .rl{display:flex;align-items:center;gap:.4rem;white-space:nowrap;font-size:.85rem}.m.rl span+span{margin-left:0}
@@ -761,7 +761,7 @@ function stats(){const ev=events(),f=pf('st'),A=all(),gt=f.gt||'all',n=r=>r.m.le
  const gl=Object.entries(gs).sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0])).slice(0,14),gx=Math.max(1,...gl.map(x=>x[1].length));
  const mm=ev.filter(e=>e.k=='m').reduce((a,e)=>a+e.m,0),em=ev.filter(e=>e.k=='e').reduce((a,e)=>a+e.m,0);
  const fold=(k,title,L,row,none)=>{if(!L.length)return`<h2>${title}</h2><p class="m">${none}</p>`;const o=OP.has(k),more=L.length>3;
-  return`<h2 class="fh"><button class="fb" data-a="fold" data-k="${esc(k)}" aria-expanded="${o}"${more?'':' disabled'}>${title}<span class="m">${L.length}</span>${more?ICON.chev:''}</button></h2><ul class="ls cp">${(o?L:L.slice(0,3)).map(row).join('')}</ul>`};
+  return`<h2 class="fh"><button class="fb" data-a="fold" data-k="${esc(k)}" aria-expanded="${o}"${more?'':' disabled'}>${title}<span class="m">${L.length}</span>${more?ICON.chev:''}</button></h2><ul class="ls cp">${L.map((r,i)=>{const h=row(r);return i<3?h:h.replace('<li ',`<li data-xk="${esc(k)}"${o?'':' hidden'} `)}).join('')}</ul>`};
  const rowF=r=>{const T=[...r.m,...r.s];return`<li class="fc">${ph(r)}<div><a class="ti" href="#/p/${esc(r.id)}">${esc(r.name)}</a><p class="m">${r.m.length} films, ${r.s.length} series</p><p class="m">${T.slice(0,6).map(tl).join(', ')}${T.length>6?`, <a href="#/p/${esc(r.id)}">and ${T.length-6} more</a>`:''}</p></div><span class="big">${n(r)}</span></li>`},
  rowD=r=>`<li class="fc">${ph(r)}<div><a class="ti" href="#/p/${esc(r.id)}">${esc(r.name)}</a><p class="m">${r.m.map(tl).join(', ')}</p></div><span class="big">${r.m.length}</span></li>`;
  return`<h1>Statistics</h1>
@@ -769,7 +769,7 @@ function stats(){const ev=events(),f=pf('st'),A=all(),gt=f.gt||'all',n=r=>r.m.le
 ${fold('stats:faces',"Faces I've seen the most",faces,rowF,'Nothing watched yet.')}
 ${fold('stats:dirs','Most watched directors',dirs,rowD,'No watched films yet.')}
 <h2>Favorite decades</h2>${dr.length?bars(dr):'<p class="m">No watched films yet.</p>'}
-<h2>Genre breakdown</h2>${tabs('st','gt',gt,[['all','All'],['movie','Films'],['tv','Series']])}<div id="gbw">${gl.length?`<div class="bars gb">${gl.map(([g,T])=>{const k='stats:g:'+g,o=OP.has(k);return`<button class="gl" data-a="fold" data-k="${esc(k)}" aria-expanded="${o}">${esc(g)}${ICON.chev}</button><div class="bar"><b style="width:${100*T.length/gx}%"></b></div><span class="m">${T.length}</span>${o?`<p class="m gt">${[...T].sort((a,b)=>a.title.localeCompare(b.title)).map(tl).join(', ')}</p>`:''}`}).join('')}</div>`:'<p class="m">Nothing watched yet.</p>'}</div>`}
+<h2>Genre breakdown</h2>${tabs('st','gt',gt,[['all','All'],['movie','Films'],['tv','Series']])}<div id="gbw">${gl.length?`<div class="bars gb">${gl.map(([g,T])=>{const k='stats:g:'+g,o=OP.has(k);return`<button class="gl" data-a="fold" data-k="${esc(k)}" aria-expanded="${o}">${esc(g)}${ICON.chev}</button><div class="bar"><b style="width:${100*T.length/gx}%"></b></div><span class="m">${T.length}</span><p class="m gt" data-xk="${esc(k)}"${o?'':' hidden'}>${[...T].sort((a,b)=>a.title.localeCompare(b.title)).map(tl).join(', ')}</p>`}).join('')}</div>`:'<p class="m">Nothing watched yet.</p>'}</div>`}
 
 /* ---------- Curations ----------
    A curation is an ordered path through titles and groups, kept as a record (type 'curation') in the same IndexedDB store.
@@ -933,6 +933,19 @@ function room(){if(HOLD)return;const m=$('#app'),H=document.documentElement.scro
 /* keepA: like keepY, for changes that shrink the page over time (animated collapses) or without a redraw. The extra room is added first and room() is held (it would otherwise trim the room on every frame of the animation and let the page clamp the scroll position); it is released once fn's promise settles. */
 function keepA(fn){const y=scrollY;SP+=innerHeight;$('#app').style.setProperty('--sp',SP+'px');HOLD++;let p;try{p=fn()}catch(e){HOLD--;room();throw e}
  scrollTo(0,y);Promise.resolve(p).catch(()=>0).then(()=>{HOLD--;room()})}
+/* ONE expand / collapse animation for every list (stats folds, genre titles, page sections, seasons, forgot-code box): height, margins, padding and fade, 260 ms. Same timing as the curation groups (cuAnim). */
+function xAnim(el,open){if(el._x){el._x.cancel();el._x=null}
+ if(RM.matches||!el.animate)return Promise.resolve();
+ const cs=getComputedStyle(el),pc=el.parentElement&&getComputedStyle(el.parentElement),g=pc&&/grid|flex/.test(pc.display)?parseFloat(pc.rowGap)||0:0,
+ F={height:el.offsetHeight+'px',marginTop:cs.marginTop,marginBottom:cs.marginBottom,paddingTop:cs.paddingTop,paddingBottom:cs.paddingBottom,borderTopWidth:cs.borderTopWidth,borderBottomWidth:cs.borderBottomWidth,opacity:1},
+ Z={height:'0px',marginTop:-g+'px',marginBottom:'0px',paddingTop:'0px',paddingBottom:'0px',borderTopWidth:'0px',borderBottomWidth:'0px',opacity:0},
+ ov=el.style.overflow;el.style.overflow='hidden';
+ const a=el._x=el.animate(open?[Z,F]:[F,Z],{duration:260,easing:'cubic-bezier(.22,.8,.3,1)',fill:open?'none':'forwards'});
+ return a.finished.catch(()=>0).then(()=>{if(el._x===a){el._x=null;el.style.overflow=ov;a.cancel()}})}
+function xHide(el,open){const t=el._xt=(el._xt||0)+1;if(open)el.hidden=false;return xAnim(el,open).then(()=>{if(el._xt===t&&!open)el.hidden=true})}
+/* Season rows (<details>): the native toggle is instant, so the click is taken over and the body is animated. */
+document.addEventListener('click',e=>{const sm=e.target.closest&&e.target.closest('details[data-k]>summary');if(!sm||RM.matches)return;const d=sm.parentElement,sb=d.querySelector(':scope>.sb');if(!sb)return;e.preventDefault();const n=d._xn=(d._xn||0)+1;
+ if(d.open&&!d._cl){d._cl=1;keepA(()=>xAnim(sb,false).then(()=>{if(d._xn===n){d._cl=0;d.open=false}}))}else{d._cl=0;d.open=true;keepA(()=>xAnim(sb,true))}});
 function keepY(fn){const y=scrollY;SP+=innerHeight;$('#app').style.setProperty('--sp',SP+'px');fn();scrollTo(0,y);room()}
 let RT=0;const roomLater=()=>{clearTimeout(RT);RT=setTimeout(room,150)};/* resizing the page under a moving finger (URL bar show/hide, scrolling up) interrupts touch scrolling, so these wait until it pauses */
 new ResizeObserver(room).observe($('#app'));addEventListener('resize',roomLater);addEventListener('scroll',()=>{const y=scrollY;if(y<LY)roomLater();LY=y},{passive:true});
@@ -941,7 +954,10 @@ function render(){let[r,...a]=(location.hash.slice(2)||'watchlist').split('/');i
  if(KEEPH)KEEPH=false;else app.style.minHeight='';
  document.querySelectorAll('nav a').forEach(x=>x.classList.toggle('on',x.dataset.r==(r=='c'?'curations':r)));{const o=document.querySelector('nav a.on'),l=document.getElementById('hl');if(l)l.textContent=o?o.textContent:''}
  keepY(()=>{try{app.innerHTML=V[r](a.join('/'))}catch(e){app.innerHTML='<p>'+esc(e.message)+'</p>'}});kwBar();
- fitG();cuNav();if(fk)app.querySelector(fk)?.focus({preventScroll:true});colFill()}
+ fitG();cuNav();gbEq();if(fk)app.querySelector(fk)?.focus({preventScroll:true});colFill()}
+/* Genre breakdown: All / Films / Series are always as tall as the tallest of the three, so switching tabs never moves what is below. Each variant is rendered off-screen at the real width and measured. */
+function gbEq(){const w=$('#gbw');if(!w)return;w.style.minHeight='';const f=pf('st'),was=f.gt;let mx=0;try{for(const v of['all','movie','tv']){f.gt=v;const t=document.createElement('div');t.innerHTML=stats();const n=t.querySelector('#gbw');if(!n)continue;const c=document.createElement('div');c.className=w.className;c.style.cssText='position:absolute;visibility:hidden;pointer-events:none;left:0;right:0;top:0';c.innerHTML=n.innerHTML;const h=document.createElement('div');h.style.cssText='position:relative;height:0;overflow:visible;width:'+w.offsetWidth+'px';h.append(c);w.before(h);mx=Math.max(mx,c.offsetHeight);h.remove()}}finally{if(was===undefined)delete f.gt;else f.gt=was}if(mx)w.style.minHeight=mx+'px'}
+addEventListener('resize',()=>{if($('#gbw'))gbEq()});
 /* Expanding / collapsing a group in To Watch and Catalog: the page is redrawn as before, then every card that moved glides from its old spot (FLIP) and the cards that appear unfold out of the spot of the group card (or fold into the first film when collapsing). */
 function gxAnim(w,gn,open){const draw=()=>keepY(()=>{w.innerHTML=wlBody()});
  if(RM.matches||!w.animate)return draw();
@@ -982,6 +998,8 @@ function gxColor(k,L){const set=c=>document.querySelectorAll('#wlbody .c[data-gx
   try{const cv=document.createElement('canvas');cv.width=16;cv.height=24;const x=cv.getContext('2d',{willReadFrequently:true});let R=0,G=0,B=0,n=0;
    for(const im of ims){if(!im)continue;x.clearRect(0,0,16,24);x.drawImage(im,0,0,16,24);const d=x.getImageData(0,0,16,24).data;let r=0,g=0,b=0,p=0;for(let q=0;q<d.length;q+=4)if(d[q+3]>127){r+=d[q];g+=d[q+1];b+=d[q+2];p++}if(p){R+=r/p;G+=g/p;B+=b/p;n++}}
    if(!n)return;const c=gxTone(R/n,G/n,B/n);GCOL.set(k,{key,c});set(c)}catch(e){}})}
+/* Page scroll guard while a modal popup is open: the scrollbar stays in layout (no overflow:hidden, no layout shift), the page just can't move. */
+{let sy=scrollY,sx=scrollX;addEventListener('scroll',e=>{if(e.target!==document)return;if(document.querySelector('dialog:modal')){if(scrollY!==sy||scrollX!==sx)scrollTo(sx,sy)}else{sy=scrollY;sx=scrollX}},{passive:true})}
 /* Scrollbars appear while something scrolls (and ~0.9 s after), and for the page when the pointer is at the right edge. */
 {const T=new WeakMap(),show=(el,ms)=>{el.setAttribute('data-sb','');clearTimeout(T.get(el));if(ms)T.set(el,setTimeout(()=>el.removeAttribute('data-sb'),ms))},de=document.documentElement;let lx=0,edge=false;
  addEventListener('scroll',e=>{const t=e.target,el=t===document?de:t;if(el&&el.nodeType==1)show(el,edge&&el===de?0:900)},{capture:true,passive:true});
@@ -1076,7 +1094,7 @@ document.addEventListener('click',async e=>{if(MENU&&!e.target.closest('.sw2'))c
  const s=e.target.closest('[data-set]');if(s&&s.tagName=='BUTTON')return setp(s,s.dataset.v);
  const b=e.target.closest('[data-a]');if(!b)return;const{a,id,k,g:gn,s:si,i,v}=b.dataset,t=lib.get(id);
  if(a.startsWith('cu:'))return cuAct(a.slice(3),b);
- if(a=='syforgot'){const f=$('#syfg'),o=f.hidden;f.hidden=!o;b.setAttribute('aria-expanded',o);if(o)$('#syfgt').focus();return}if(a=='syforgotsend')return syForgotSend();
+ if(a=='syforgot'){const f=$('#syfg'),o=f.hidden;b.setAttribute('aria-expanded',o);xHide(f,o);if(o)$('#syfgt').focus();return}if(a=='syforgotsend')return syForgotSend();
  if(a=='sycreate'){const L=syNorm(LS('cjlast',''));return L&&syOk(L)&&lib.size+cur.size?syJoin(L,true,true):syJoin(syGen(),true)}if(a=='syjoin')return syJoin($('#syin').value,false);if(a=='sycopy')return syCopy(syFmt(SY.code),'Code copied.');if(a=='sylink')return syCopy(syLink(),'Link copied.');if(a=='syqr')return syQR();if(a=='systop')return syStop();
  if(a=='symerge'||a=='sybrowser'||a=='sycloud')return syPick(a.slice(2));if(a=='sycancel')return $('#sydlg').close();if(a=='sydismiss'){localStorage.cjwd=Date.now();return syBar()}if(a=='sydontshow'){localStorage.cjwn='1';return syBar()}
  if(a=='sysetup'){closeS();paintSet();$('#dlg').showModal();return $('#sysec').scrollIntoView({block:'start'})}
@@ -1096,8 +1114,8 @@ document.addEventListener('click',async e=>{if(MENU&&!e.target.closest('.sw2'))c
  if(a=='colsee'){b.disabled=true;b.textContent='Loading\u2026';try{await colLoad(k);COLV.add(k);render()}catch(x){toast(x.message);b.disabled=false;b.textContent='See entire franchise'}return}
  if(a=='colhide'){COLV.delete(k);return render()}
  if(a=='coladd'){const c=CPART.get(k);return c&&addMany(cmiss(k).map(x=>x.id),c.name)}
- if(a=='sec'){const c=pf('col');c[k]=!c[k];SV('prefs',P);b.setAttribute('aria-expanded',!c[k]);keepA(()=>{b.closest('section').querySelector('.sbody').hidden=!!c[k]});return}
- if(a=='fold'){const A=$('#app'),y=scrollY;KEEPH=true;A.style.minHeight=A.offsetHeight+'px';OP.has(k)?OP.delete(k):OP.add(k);render();return scrollTo(0,y)}
+ if(a=='sec'){const c=pf('col');c[k]=!c[k];SV('prefs',P);b.setAttribute('aria-expanded',!c[k]);keepA(()=>xHide(b.closest('section').querySelector('.sbody'),!c[k]));return}
+ if(a=='fold'){const o=!OP.has(k);o?OP.add(k):OP.delete(k);b.setAttribute('aria-expanded',o);const E=[...document.querySelectorAll(`[data-xk="${CSS.escape(k)}"]`)];keepA(()=>Promise.all(E.map(e=>xHide(e,o))).then(()=>{if($('#gbw'))gbEq()}));return}
  if(a=='gcancel')return $('#gdlg').close();
  if(a=='gcreate'){const nm=$('#gname').value.trim();if(!nm)return $('#gname').focus();const to=[...groups().keys()].find(x=>x.toLowerCase()==nm.toLowerCase())||nm;
   if(colName(to)){toast('That name belongs to a franchise. Pick another name.');return $('#gname').focus()}
