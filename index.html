@@ -606,7 +606,7 @@ const PROVIDERS={tmdb:{
   return B.map(o=>o.r)},
  async load(id){const[type,n]=id.split(':'),tv=type=='tv';
   const d=await this.call(`/${type}/${n}`,{append_to_response:(tv?'aggregate_credits':'credits')+',external_ids'}),cr=tv?d.aggregate_credits:d.credits;
-  const t={id,type,imdb:d.imdb_id||d.external_ids?.imdb_id||'',title:d.title||d.name,year:+(d.release_date||d.first_air_date||'').slice(0,4)||0,poster:IMG(d.poster_path,'w342'),genres:(d.genres||[]).map(g=>g.name),runtime:d.runtime||d.episode_run_time?.[0]||0,rating:+(d.vote_average||0).toFixed(1),ratingSource:'TMDB',synopsis:d.overview||'',cast:cr.cast.slice(0,15).map(person),directors:(tv?d.created_by||[]:cr.crew.filter(c=>c.job=='Director')).map(person)};if(!tv)t.col=colOf(d);
+  const t={id,type,imdb:d.imdb_id||d.external_ids?.imdb_id||'',title:d.title||d.name,year:+(d.release_date||d.first_air_date||'').slice(0,4)||0,poster:IMG(d.poster_path,'w342'),genres:(d.genres||[]).map(g=>g.name),runtime:d.runtime||d.episode_run_time?.[0]||0,rating:+(d.vote_average||0).toFixed(1),ratingSource:'TMDB',synopsis:d.overview||'',cast:cr.cast.slice(0,15).map(person),directors:(tv?d.created_by||[]:cr.crew.filter(c=>c.job=='Director')).map(person)};if(!tv){t.col=colOf(d);t.date=d.release_date||''}
   if(tv)t.seasons=await Promise.all(d.seasons.filter(s=>s.season_number>0).map(async s=>{const x=await this.call(`/tv/${n}/season/${s.season_number}`);return{n:s.season_number,eps:x.episodes.map(e=>({n:e.episode_number,name:e.name||'',date:e.air_date||'',runtime:e.runtime||0,w:''}))}}));
   return t}}};
 const prov=()=>PROVIDERS[P.provider||'tmdb'];
@@ -756,7 +756,7 @@ function detail(id){const t=lib.get(id);if(!t)return'<p>That title is not in you
  const seasons=tv?t.seasons.map((se,si)=>{const a=se.eps.filter(av),w=a.filter(e=>e.w).length,k=t.id+':'+se.n,b=`data-id="${esc(t.id)}" data-s="${si}"`;
   return`<details data-k="${esc(k)}"${OP.has(k)?' open':''}><summary><span class="ti">Season ${se.n}</span><span class="m">${w} / ${a.length} watched${a.length&&w==a.length?', completed':''}</span><div class="bar"><b style="width:${a.length?100*w/a.length:0}%"></b></div></summary><div class="sb"><p><button data-a="season" ${b} data-v="1">Mark season watched</button> <button data-a="season" ${b} data-v="0">Mark season unwatched</button></p>${se.eps.map((e,i)=>`<div class="ep"><span class="m">${e.n}</span><span>${esc(e.name)}</span><span class="m">${esc(e.date)}</span><span class="m">${e.runtime?e.runtime+' min':''}</span>${av(e)?`<button class="ck" data-a="ep" ${b} data-i="${i}" aria-pressed="${!!e.w}" title="${e.w?'Watched':'Mark watched'}" aria-label="Episode ${e.n} watched">${e.w?'✓':''}</button>`:'<span class="m">Unaired</span>'}</div>`).join('')}</div></details>`}).join(''):'';
  return bc([home(inCat(t)),...(!tv&&gname(t)?[[gname(t),'#/g/'+encodeURIComponent(gname(t))]]:[]),[t.title]])+`<div class="det"><div class="p">${t.poster?`<img alt="" src="${esc(t.poster)}">`:`<i>${esc(t.title)}</i>`}</div><div><h1>${esc(t.title)}</h1>
-<p class="m"><span>${t.year||''}</span><span>${esc(t.genres.join(', '))}</span>${!tv&&t.runtime?`<span>${mins(t.runtime)}</span>`:''}${tv?`<span>${t.seasons.length} seasons, ${t.seasons.reduce((a,x)=>a+x.eps.length,0)} episodes</span>`:''}${t.rating?`<span>${esc(t.ratingSource||'')} ${t.rating}</span>`:''}${t.imdb?`<span><a target="_blank" rel="noopener" href="https://www.imdb.com/title/${esc(t.imdb)}/">${esc(t.imdb)}</a></span>`:''}</p>
+<p class="m"><span>${!tv&&fdate(t.date)||t.year||''}</span>${!tv&&cunrel(t)?'<span><span class="tag">Unreleased</span></span>':''}<span>${esc(t.genres.join(', '))}</span>${!tv&&t.runtime?`<span>${mins(t.runtime)}</span>`:''}${tv?`<span>${t.seasons.length} seasons, ${t.seasons.reduce((a,x)=>a+x.eps.length,0)} episodes</span>`:''}${t.rating?`<span>${esc(t.ratingSource||'')} ${t.rating}</span>`:''}${t.imdb?`<span><a target="_blank" rel="noopener" href="https://www.imdb.com/title/${esc(t.imdb)}/">${esc(t.imdb)}</a></span>`:''}</p>
 <p class="syn">${esc(t.synopsis)}</p>${pp(tv?'Created by':'Directed by',t.directors)}${pp('Cast',t.cast)}${!tv?grpc(t):''}
 <div class="ed"${tv?` data-card="${esc(t.id)}"`:''}>${tv?`<p class="big" style="margin:0">${p.w} / ${p.n} episodes watched, ${p.pct}% complete</p><div class="bar"><b style="width:${p.pct}%"></b></div><span class="m">${p.c} of ${t.seasons.length} seasons completed, ${p.l} episodes remaining. Status: ${SL[s]}.</span><span class="m now">${lastEp(t)?'Currently '+sn(lastEp(t)):'Not started'}${nextEp(t)?'; next '+sn(nextEp(t)):''}</span>${stepper(t)}`
  :`<div><button data-a="mwatch" data-id="${esc(t.id)}" aria-pressed="${s=='watched'}">${s=='watched'?'\u2713 Watched':'Mark as watched'}</button><button data-a="remove" data-id="${esc(t.id)}">Remove from library</button>${pr(t)}${oiBtn(t)}</div>`}
@@ -811,11 +811,20 @@ function cunits(c){const G=groups(),gs=new Set(c.items.filter(s=>s.startsWith('g
  const U=c.items.map(s=>{if(s.startsWith('g:')){const n=s.slice(2),ms=G.get(n);return ms?gobj(n,ms):null}const t=lib.get(s);return t&&!(gname(t)&&gs.has('g:'+gname(t)))?t:null}).filter(Boolean);
  return c.order=='custom'?U:U.sort(cyr)}
 const cflat=U=>{let n=0;return U.flatMap((u,ui)=>u.type=='group'?u.movies.map((m,j)=>({t:m,g:u,j,ui,n:++n})):[{t:u,ui,n:++n}])};
-function cstat(c){const U=cunits(c),R=cflat(U);let d=0,f=0,left=0,last=null,up=null;
+function cstat(c){const U=cunits(c),R=cflat(U);let d=0,f=0,left=0,last=null,up=null;const pend=[];
  for(const r of R){const t=r.t,fin=cdone(t);if(fin)d++;
   if(t.type=='movie'){if(fin)f++;else left+=t.runtime||0}else{const p=prog(t);f+=p.n?p.w/p.n:0;for(const s of t.seasons)for(const e of s.eps)if(av(e)&&!e.w)left+=e.runtime||t.runtime||0}
-  if(chas(t))last=t.id;if(!fin&&!up)up=t.id}
+  if(chas(t))last=t.id;if(!fin){if(cunrel(t))pend.push(t);else if(!up)up=t.id}}
+ if(!up&&pend.length)up=pend.map((t,i)=>[t,i]).sort((a,b)=>cudate(a[0]).localeCompare(cudate(b[0]))||a[1]-b[1])[0][0].id;
  return{U,R,N:R.length,d,pct:R.length?Math.round(100*f/R.length):0,left,last,up}}
+/* Unreleased = a movie dated after today. Older records have no full date, so a future year counts as unreleased. */
+const cunrel=t=>t.type=='movie'&&(t.date?t.date>T0:t.date===undefined&&t.year>+T0.slice(0,4)),cudate=t=>t.date||(t.year?t.year+'-12-31':'9999');
+const fdate=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d||'');return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}):''};
+/* One-time backfill: movies saved before exact dates were stored get their release date from the provider. */
+let DBF=false,DBT=0;async function dateFill(){if(DBF||Date.now()-DBT<30000)return;DBF=true;DBT=Date.now();let n=0,bad='';try{const todo=all().filter(t=>t.type=='movie'&&t.date===undefined);
+ for(let i=0;i<todo.length;i+=4)await Promise.all(todo.slice(i,i+4).map(async t=>{try{const d=await prov().call('/movie/'+t.id.split(':')[1]);t.date=d.release_date||'';await save(t);n++}catch(e){bad=e.message||'request failed'}}));
+ if(bad)toast('Could not fetch some release dates ('+bad+'). Until then, movies only known by year are treated as released.');
+ if(n)render()}finally{DBF=false}}
 const cgrip=`<span class="grip cgr" role="button" tabindex="0" aria-label="Drag to reorder, or use the up and down arrow keys" title="Drag to reorder">${ICON.grip}</span>`;
 function crow(r,F,gr){const t=r.t,tv=t.type=='tv',id=esc(t.id),d=cdone(t),up=F.up==t.id,p=tv?prog(t):null,l=tv?lastEp(t):null,
  meta=[t.year||'',esc(t.genres.slice(0,3).join(', ')),tv?t.seasons.length+(t.seasons.length==1?' season':' seasons'):mins(t.runtime)].filter(Boolean).map(x=>`<span>${x}</span>`).join(''),
@@ -829,7 +838,7 @@ function chead(g,k,sh){const p=prog(g),id=esc(g.id),href='#/g/'+encodeURICompone
 /* Expand all / Collapse all: shows only what can still be done (both when groups are mixed). */
 const foldAll=(n,shut)=>n?(shut>0?'<button data-a="cu:fall" data-v="open">Expand all</button>':'')+(shut<n?'<button data-a="cu:fall" data-v="shut">Collapse all</button>':''):'';
 function foldSync(){const el=$('#cuxa');if(!el)return;const G=[...document.querySelectorAll('.cuw .cug')];const m=pf('cuc'),id=cuId();el.innerHTML=foldAll(G.length,G.filter(g=>m[id+'|'+g.dataset.uk]).length)}/* from the saved state, not the classes: those only change when the animation ends */
-function curPage(raw){let id=raw;try{id=decodeURIComponent(raw)}catch{}const c=cur.get(id);
+function curPage(raw){dateFill();let id=raw;try{id=decodeURIComponent(raw)}catch{}const c=cur.get(id);
  if(!c)return'<p>That curation does not exist. <a href="#/curations">Return to your curations</a></p>';
  const s=cstat(c),F={last:s.last,up:s.up},by=new Map();for(const r of s.R)(by.get(r.ui)||by.set(r.ui,[]).get(r.ui)).push(r);
  const body=s.U.map((u,ui)=>{const rs=by.get(ui)||[];return u.type=='group'?`<section class="cug${pf('cuc')[c.id+'|'+u.id]?' shut':''}" data-unit data-uk="${esc(u.id)}">${chead(u,c.id+'|'+u.id,!!pf('cuc')[c.id+'|'+u.id])}${rs.map(r=>crow(r,F,u)).join('')}</section>`:crow(rs[0],F)}).join(''),
@@ -1362,7 +1371,7 @@ async function xDelete(){if(xBusy)return;xBusy=true;xTombed=false;const b=$('#xg
   for(const k of xKeys)localStorage.removeItem(k);
   location.hash='';location.reload()}
  catch(e){xBusy=false;b.textContent='Delete everything';b.disabled=$('#xin').value.trim()!='DELETE';toast((xTombed?'Cloud deletion did not finish':'Nothing was deleted')+': '+xErr(e)+(xTombed?' Your data in this browser is untouched. Press Delete again to finish.':''))}}
-(async()=>{try{navigator.storage?.persist?.();for(const t of await tx('readonly',s=>s.getAll())){if(t.type=='curation'){cur.set(t.id,t);continue}lib.set(t.id,t);ccx()}}catch(e){toast('Storage unavailable: '+e.message)}const jc=/^#sync=/.test(location.hash)?location.hash.slice(6):'';if(jc)history.replaceState(null,'',location.pathname+location.search);render();afterNav();syUI();syStart();if(jc)setTimeout(()=>syJoinLink(jc),400)})();
+(async()=>{try{navigator.storage?.persist?.();for(const t of await tx('readonly',s=>s.getAll())){if(t.type=='curation'){cur.set(t.id,t);continue}lib.set(t.id,t);ccx()}}catch(e){toast('Storage unavailable: '+e.message)}const jc=/^#sync=/.test(location.hash)?location.hash.slice(6):'';if(jc)history.replaceState(null,'',location.pathname+location.search);render();afterNav();syUI();syStart();dateFill();if(jc)setTimeout(()=>syJoinLink(jc),400)})();
 </script><script>
 /* Hamburger menu (phones only; the button is hidden by CSS on wider screens) */
 (()=>{const h=document.querySelector('header'),b=document.getElementById('hb');if(!h||!b)return;
