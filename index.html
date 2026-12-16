@@ -16,6 +16,8 @@
 [data-sb],:not(html):hover{--sbt:var(--sbc)}
 ::-webkit-scrollbar{width:10px;height:10px;background:transparent}::-webkit-scrollbar-corner{background:transparent}::-webkit-scrollbar-button{display:none;width:0;height:0}
 ::-webkit-scrollbar-thumb{background:var(--sbt,transparent);border:3px solid transparent;background-clip:padding-box;border-radius:10px;transition:background-color .35s}::-webkit-scrollbar-thumb:hover{background:var(--acc);background-clip:padding-box}
+/* a popup that is closing (no longer [open], still fading out): none of its scrollbars may appear or change */
+dialog:not([open]),dialog:not([open]) *{--sbt:transparent!important;scrollbar-color:transparent transparent!important}dialog:not([open])::-webkit-scrollbar-thumb,dialog:not([open]) *::-webkit-scrollbar-thumb{background:transparent!important}
 body{transition:padding-bottom .3s cubic-bezier(.22,.8,.3,1);margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 'EB Garamond',Garamond,Georgia,serif}
 a{color:inherit;text-decoration-color:var(--ln);text-underline-offset:3px}a:hover{color:var(--acc)}
 h1,h2,h3,.ti,.big{font-family:'Cormorant Garamond','EB Garamond',Georgia,serif;font-weight:600;line-height:1.1;letter-spacing:-.01em}
@@ -53,11 +55,14 @@ dialog{background:var(--bg);color:var(--ink);border:1px solid var(--ln);max-widt
 /* Popup (dialog) animation: fade + small rise on open, quicker fade on close. Pure CSS, applies to every dialog; browsers without discrete-transition support just show/hide instantly. */
 dialog{opacity:0;transform:translateY(12px) scale(.98);transition:opacity .16s ease-in,transform .16s ease-in,overlay .16s allow-discrete,display .16s allow-discrete}
 dialog[open]{opacity:1;transform:none;transition:opacity .26s ease-out,transform .3s cubic-bezier(.22,.8,.3,1),overlay .3s allow-discrete,display .3s allow-discrete}
-@starting-style{dialog[open]{opacity:0;transform:translateY(12px) scale(.98)}dialog[open]::backdrop{background:#0000}}dialog,dialog :is(#sres,#cpres,textarea){overscroll-behavior:contain}html{scrollbar-gutter:stable;overflow-y:scroll}html:has(dialog:modal){overflow:hidden;scrollbar-gutter:auto;padding-right:var(--sbw,0px)}html:has(dialog:modal) #kw{right:var(--sbw,0px)}/* popup open: the page scrollbar is removed completely (the backdrop then covers the full width, no lighter strip) and its width is replaced by padding (--sbw, measured just before opening) so nothing shifts; overflow:hidden keeps the scroll position and nothing behind the popup can scroll */
+@starting-style{dialog[open]{opacity:0;transform:translateY(12px) scale(.98)}dialog[open]::backdrop{background:#0000}}dialog,dialog :is(#sres,#cpres,textarea){overscroll-behavior:contain}@media(pointer:coarse){.c[data-gname]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}}.c.gsw{position:relative;z-index:3}.c.gsw .pw,.c.gsw:hover .pw{transform:scale(1.05);transition:transform .14s;filter:drop-shadow(0 10px 14px #0006)}/* group pressed on a touchscreen: it lifts; letting go opens it */
+html{scrollbar-gutter:stable;overflow-y:scroll}html.mlock{overflow:hidden;scrollbar-gutter:auto;padding-right:var(--sbw,0px)}html.mlock #kw{right:var(--sbw,0px)}/* popup open (html.mlock, set by the showModal patch and kept until the close animation has ended, so the popup does not slide sideways while fading out): the page scrollbar is removed completely (the backdrop then covers the full width, no lighter strip) and its width is replaced by padding (--sbw, measured just before opening) so nothing shifts; overflow:hidden keeps the scroll position and nothing behind the popup can scroll */
 code{font:.8rem/1.4 ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-style:normal;color:var(--acc);background:var(--pap);border:1px solid var(--ln);border-radius:3px;padding:.05em .4em;white-space:nowrap}
 .ph{display:grid;grid-template-columns:max-content 1fr;gap:.45rem .9rem;align-items:baseline;margin:.5rem 0 0;font-size:.92rem;color:var(--mut)}.ph dt,.ph dd{margin:0}.ph dd{font-style:italic}
 #toast{position:fixed;left:50%;bottom:1.4rem;transform:translate(-50%,2rem);background:var(--ink);color:var(--bg);padding:.5rem 1.2rem;border-radius:2px;opacity:0;transition:.3s;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}
 #toast{top:auto;right:auto;margin:0;border:0;overflow:visible;height:auto}
+#toast.un{pointer-events:auto}#toast .tun{font:inherit;font-weight:600;color:inherit;background:none;border:0;border-radius:0;padding:0;margin-left:.9rem;text-decoration:underline;text-underline-offset:.2em;cursor:pointer}#toast .tun:hover,#toast .tun:focus-visible{opacity:.75}#toast .tun:disabled{opacity:.5;cursor:default}
+
 
 svg{width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
 button:disabled{opacity:.35;cursor:default}button:disabled:hover{border-color:var(--ln)}
@@ -167,7 +172,7 @@ button:disabled{opacity:.35;cursor:default}button:disabled:hover{border-color:va
 @media(hover:hover){.cur .crm,.cuh .crm{opacity:0}.cur:hover .crm,.cuh:hover .crm,.crm:focus-visible{opacity:1}}
 .cur.done .cpo{opacity:.55;filter:grayscale(.5)}.cur.done .ctl .ti,.cur.done .csy{opacity:.6}.cur.done .cl2{color:var(--acc)}
 .cur:hover .rate,.cur .pr:focus-visible .rate{display:inline-flex}.cur:hover .rr .ir,.cur:hover .rr .pv b,.cur .rr:has(.pr:focus-visible) .ir,.cur .rr:has(.pr:focus-visible) .pv b{display:none}
-.cus{position:sticky;top:var(--hh,0px);z-index:35;display:flex;align-items:center;gap:1.1rem;background:var(--bg);border-bottom:1px solid var(--ln);padding:.6rem 0}
+.cus{position:sticky;top:var(--hh,0px);z-index:35;display:flex;align-items:center;gap:1.1rem;background:var(--bg);padding:.6rem 0}
 .cus .ti{font-size:1.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(22rem,34%);flex:none}.cus .bar{flex:1;margin:0;min-width:2rem}.cus .m{white-space:nowrap}
 .cupr{margin:-.4rem 0 0}.cupr .hin{font-size:1.05rem}.cuem{margin-top:2rem}
 .cur.lift,.cug.lift{opacity:.3}
@@ -260,6 +265,25 @@ button,.btn{padding-block:.42rem}
 .sx{width:1rem;height:1rem}.ed .sx{width:1.6rem;height:1.6rem}
 input,select{font-size:max(16px,.95rem)}
 }
+
+/* Touch input. html.tch is set by the script from the pointer used last (a finger), so it also works on touchscreen laptops where the mouse is the main input: everything that otherwise waits for hover is shown, and targets get finger-sized. A mouse moving brings the hover behaviour back. */
+html.tch .wk[aria-pressed=true]{opacity:1}
+html.tch .pr:focus .rate{display:inline-flex}
+html.tch .rr:has(.pr:focus) .ir,html.tch .rr:has(.pr:focus) .pv b{display:none}
+html.tch .srvpv{display:none!important}
+html.tch .c[data-mid],html.tch .c[data-rid],html.tch .c[data-gname]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html.tch .c[data-mid] .p,html.tch .c[data-rid] .p{-webkit-touch-callout:none}
+html.tch a,html.tch img{-webkit-touch-callout:none}
+html.tch .gxb{opacity:1}
+html.tch .gxl{top:3.15rem;max-height:calc(100% - 3.55rem)}
+@media(max-width:680px){html.tch .gxl{top:3.35rem;max-height:calc(100% - 3.75rem)}}
+html.tch .cur .crm,html.tch .cuh .crm{opacity:1}
+:where(html.tch) button,:where(html.tch) .btn{padding-block:.42rem}
+:where(html.tch) .oi summary{padding-block:.42rem}
+:where(html.tch) .opt{padding:.45rem 0}
+:where(html.tch) .ck{width:1.8rem;height:1.8rem}
+:where(html.tch) .wk{width:1.85rem;height:1.85rem}:where(html.tch) .wk svg{width:.85rem;height:.85rem}:where(html.tch) .pw>.byu{width:1.85rem;height:1.85rem}
+:where(html.tch) .sx{width:1rem;height:1rem}:where(html.tch) .ed .sx{width:1.6rem;height:1.6rem}
 
 /* ===== Mobile navigation + button groups (all inside media queries; desktop untouched) ===== */
 .hb,.hl{display:none}
@@ -410,8 +434,10 @@ document.addEventListener('input',e=>{if(e.target.id=='key'){delete e.target.dat
 document.getElementById('dlg')?.addEventListener('close',()=>{const e=document.getElementById('key');if(!e)return;const v=e.value.trim();if(e.dataset.bad)return dropKey('Invalid TMDB key removed.');if(v!==LS('key',''))okKey(e)});
 let lib=new Map(),cur=new Map(),P=LS('prefs',{}),S={q:'',res:[],msg:'',busy:false,err:false,f:'all'},OP=new Set(),tt;const pf=s=>P[s]||(P[s]={});
 /* Top-layer order is last-shown-on-top: re-show the toast whenever a modal opens so it is never covered by it. */
-{const sm=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){const de=document.documentElement;if(!document.querySelector('dialog:modal'))de.style.setProperty('--sbw',Math.max(0,innerWidth-de.clientWidth)+'px');sm.call(this);const e=document.getElementById('toast');try{if(e&&e.matches(':popover-open')){e.hidePopover();e.showPopover()}}catch{}}}
-let tt2;const toast=m=>{const e=$('#toast');e.textContent=m;clearTimeout(tt);clearTimeout(tt2);try{if(e.matches(':popover-open'))e.hidePopover();e.showPopover()}catch{}void e.offsetWidth;e.classList.add('on');tt=setTimeout(()=>{e.classList.remove('on');tt2=setTimeout(()=>{try{e.hidePopover()}catch{}},350)},3800)};
+{const sm=HTMLDialogElement.prototype.showModal,de=document.documentElement,unl=()=>{clearTimeout(de._ul);de._ul=setTimeout(()=>{if(!document.querySelector('dialog:modal'))de.classList.remove('mlock')},320)};HTMLDialogElement.prototype.showModal=function(){clearTimeout(de._ul);if(!de.classList.contains('mlock')){de.style.setProperty('--sbw',Math.max(0,innerWidth-de.clientWidth)+'px');de.classList.add('mlock')}try{sm.call(this)}catch(x){unl();throw x}const e=document.getElementById('toast');try{if(e&&e.matches(':popover-open')){e.hidePopover();this.append(e);e.showPopover()}}catch{}};document.addEventListener('close',ev=>{if(ev.target instanceof HTMLDialogElement){unl();const e=document.getElementById('toast');if(e&&ev.target.contains(e)){document.body.append(e);if(e.classList.contains('on')){try{e.showPopover()}catch{}}}}},true)}
+let tt2,tUn=null;/* toast(message, undo): with a function as 2nd argument the message gets an "Undo" link that runs it (shown longer). While a modal popup is open the toast lives inside it, otherwise the popup would make it unclickable. */
+const toast=(m,undo)=>{const e=$('#toast');tUn=undo||null;e.textContent=m;e.classList.toggle('un',!!undo);if(undo){const b=document.createElement('button');b.type='button';b.className='tun';b.textContent='Undo';e.append(b)}clearTimeout(tt);clearTimeout(tt2);const host=document.querySelector('dialog:modal')||document.body;try{if(e.matches(':popover-open'))e.hidePopover();if(e.parentNode!==host)host.append(e);e.showPopover()}catch{}void e.offsetWidth;e.classList.add('on');tt=setTimeout(()=>{e.classList.remove('on');tUn=null;tt2=setTimeout(()=>{try{e.hidePopover()}catch{}},350)},undo?7000:3800)};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#toast .tun');if(!b)return;const f=tUn;tUn=null;if(!f)return;b.disabled=true;(async()=>{try{await f();toast('Undone.')}catch(x){toast('Could not undo: '+(x&&x.message||x))}})()});
 
 /* Storage: IndexedDB, one record per title (episodes and watched dates live inside it). */
 const db=new Promise((ok,no)=>{const r=indexedDB.open('cinema-journal',1);r.onupgradeneeded=()=>r.result.createObjectStore('titles',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
@@ -590,7 +616,7 @@ let ADDERR='';/* add(id,q): q = quiet, used when many films are added at once */
 async function add(id,q){if(lib.has(id)||ADD.has(id))return;ADD.add(id);paintS();
  try{const t=await prov().load(id),dup=all().find(x=>t.imdb&&x.imdb==t.imdb);
   if(dup){DUP.set(id,dup.id);q||toast('Already in your library.')}
-  else{Object.assign(t,{status:'want'});await save(t);if(colOn(t)){const n=await colFix();q||toast('Added \u201c'+t.title+'\u201d to \u201c'+cn(t.col.name)+'\u201d.'+(n?' A group of yours with the same name now ends in (unofficial).':''))}else q||toast('Added \u201c'+t.title+'\u201d.')}}catch(e){ADDERR=e.message;q||toast(e.message)}
+  else{const s0=q?null:snap([t.id,...grpIds()]);Object.assign(t,{status:'want'});await save(t);if(colOn(t)){const n=await colFix();q||toast('Added \u201c'+t.title+'\u201d to \u201c'+cn(t.col.name)+'\u201d.'+(n?' A group of yours with the same name now ends in (unofficial).':''),undoOf(s0))}else q||toast('Added \u201c'+t.title+'\u201d.',undoOf(s0))}}catch(e){ADDERR=e.message;q||toast(e.message)}
  ADD.delete(id);paintS();render()}
 async function refresh(t){const n=await prov().load(t.id),old=new Map(t.seasons.flatMap(s=>s.eps.map(e=>[s.n+'x'+e.n,e.w])));
  for(const s of n.seasons)for(const e of s.eps)e.w=old.get(s.n+'x'+e.n)||'';
@@ -602,8 +628,8 @@ const colMap=d=>({id:String(d.id),name:cn(d.name||'Franchise'),parts:(d.parts||[
 async function colLoad(cid){cid=String(cid);if(CPART.has(cid))return CPART.get(cid);const c=colMap(await prov().call('/collection/'+cid));CPART.set(cid,c);return c}
 const cmiss=cid=>{const c=CPART.get(String(cid));return c&&COLV.has(String(cid))?c.parts.filter(x=>!lib.has(x.id)):[]};
 async function addMany(ids,name){ids=ids.filter(i=>!lib.has(i)&&!ADD.has(i));if(!ids.length)return toast('Everything in \u201c'+name+'\u201d is already in your library.');
- ADDERR='';const n0=lib.size;toast('Adding '+ids.length+' film'+(ids.length==1?'':'s')+'\u2026');await Promise.all(ids.map(i=>add(i,1)));const n=lib.size-n0;
- toast(n?'Added '+n+' film'+(n==1?'':'s')+' from \u201c'+name+'\u201d.'+(n<ids.length?' '+(ids.length-n)+' could not be added.':''):ADDERR||'Nothing was added.')}
+ ADDERR='';const n0=lib.size,s0=snap([...ids,...grpIds()]);toast('Adding '+ids.length+' film'+(ids.length==1?'':'s')+'\u2026');await Promise.all(ids.map(i=>add(i,1)));const n=lib.size-n0;
+ toast(n?'Added '+n+' film'+(n==1?'':'s')+' from \u201c'+name+'\u201d.'+(n<ids.length?' '+(ids.length-n)+' could not be added.':''):ADDERR||'Nothing was added.',n?undoOf(s0):null)}
 async function addCol(key){if(ADD.has(key))return;ADD.add(key);paintS();try{const c=await colLoad(key.slice(4));await addMany(c.parts.map(x=>x.id),c.name)}catch(e){toast(e.message)}ADD.delete(key);paintS();render()}
 /* Derived data. A series is never "watched" unless every aired episode is. */
 const av=e=>!e.date||e.date<=T0,SL={want:'Not started',watching:'In progress',watched:'Completed'};
@@ -802,7 +828,7 @@ function chead(g,k,sh){const p=prog(g),id=esc(g.id),href='#/g/'+encodeURICompone
  return`<div class="cuh">${cgrip}<button class="ib cfd" data-a="cu:gfold" data-k="${esc(k)}" aria-expanded="${!sh}" aria-label="Show or hide the films in ${esc(g.title)}" title="${sh?'Expand group':'Collapse group'}">${ICON.chev}</button><div class="cuhi"><a class="ti" href="${href}">${esc(g.title)}</a><span class="m">${p.n} film${p.n==1?'':'s'}</span>${rt?`<span class="m">${mins(rt)}</span>`:''}<span class="cuhp"><span class="bar"><b style="width:${p.pct}%"></b></span><span class="m">${p.w} / ${p.n} watched</span></span></div><button class="ib crm" data-a="cu:out" data-k="${id}" aria-label="Remove group ${esc(g.title)} from this curation" title="Remove from curation">${ICON.x}</button></div>`}
 /* Expand all / Collapse all: shows only what can still be done (both when groups are mixed). */
 const foldAll=(n,shut)=>n?(shut>0?'<button data-a="cu:fall" data-v="open">Expand all</button>':'')+(shut<n?'<button data-a="cu:fall" data-v="shut">Collapse all</button>':''):'';
-function foldSync(){const el=$('#cuxa');if(!el)return;const G=[...document.querySelectorAll('.cuw .cug')];el.innerHTML=foldAll(G.length,G.filter(g=>g.classList.contains('shut')).length)}
+function foldSync(){const el=$('#cuxa');if(!el)return;const G=[...document.querySelectorAll('.cuw .cug')];const m=pf('cuc'),id=cuId();el.innerHTML=foldAll(G.length,G.filter(g=>m[id+'|'+g.dataset.uk]).length)}/* from the saved state, not the classes: those only change when the animation ends */
 function curPage(raw){let id=raw;try{id=decodeURIComponent(raw)}catch{}const c=cur.get(id);
  if(!c)return'<p>That curation does not exist. <a href="#/curations">Return to your curations</a></p>';
  const s=cstat(c),F={last:s.last,up:s.up},by=new Map();for(const r of s.R)(by.get(r.ui)||by.set(r.ui,[]).get(r.ui)).push(r);
@@ -858,11 +884,11 @@ function afterNav(){if(!/^#\/c\//.test(location.hash))return;const go=nf=>{if($(
  document.fonts&&document.fonts.ready.then(()=>{if(Math.abs(scrollY-y)<3)go(true)})}
 
 /* Reordering: drag the 6-dot handle; a theme-color line shows where the unit will land. Arrow keys on the handle move it one step. */
-const CD={on:false,armed:false};
+const CD={on:false,armed:false},GS={on:false,armed:false};
 /* Touch scrolling. A non-passive touchmove listener on the whole document makes the browser wait for JavaScript before every scroll, so any busy moment froze scrolling. It is now attached only while a drag is armed (finger down on a poster or handle) and removed as soon as the finger scrolls or lifts. */
-const TMH=e=>{if(CD.on||DR.on)e.preventDefault()};let TMA=false,LSC=0;
-const tlk=()=>{const on=!!(CD.armed||CD.on||DR.armed||DR.on);if(on==TMA)return;TMA=on;on?document.addEventListener('touchmove',TMH,{passive:false}):document.removeEventListener('touchmove',TMH)};
-addEventListener('scroll',()=>{LSC=performance.now();if(DR.armed&&!DR.on&&DR.touch){DR.armed=false;clearTimeout(DR.lp);tlk()}},{passive:true});/* when the page last moved: a finger that lands on a poster to stop a fling must not start a long-press drag */
+const TMH=e=>{if(CD.on||DR.on||GS.on)e.preventDefault()};let TMA=false,LSC=0;
+const tlk=()=>{const on=!!(CD.armed||CD.on||DR.armed||DR.on||GS.armed||GS.on);if(on==TMA)return;TMA=on;on?document.addEventListener('touchmove',TMH,{passive:false}):document.removeEventListener('touchmove',TMH)};
+addEventListener('scroll',()=>{LSC=performance.now();if(DR.armed&&!DR.on&&DR.touch){DR.armed=false;clearTimeout(DR.lp);tlk()}if(GS.armed&&!GS.on){GS.armed=false;clearTimeout(GS.lp);tlk()}},{passive:true});/* when the page last moved: a finger that lands on a poster to stop a fling must not start a long-press drag */
 document.addEventListener('pointerdown',e=>{const gp=e.target.closest&&e.target.closest('.grip');if(!gp||CD.on||e.button>0)return;const u=gp.closest('[data-unit]');if(!u)return;e.preventDefault();
  Object.assign(CD,{u,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,pid:e.pointerId,armed:true});tlk();try{gp.setPointerCapture(e.pointerId)}catch{}});
 document.addEventListener('pointermove',e=>{if(!CD.armed||e.pointerId!=CD.pid)return;CD.x=e.clientX;CD.y=e.clientY;if(!CD.on&&Math.hypot(CD.x-CD.x0,CD.y-CD.y0)>3)cuDragStart()});
@@ -885,7 +911,7 @@ async function cuDragEnd(cancel){CD.armed=false;if(!CD.on)return;CD.on=false;can
  if(cancel||i==null||fi<0||i==fi||i==fi+1){const h=head.getBoundingClientRect();await fin(anim(g,[{left:g.style.left,top:g.style.top,transform:g.style.transform||'none'},{left:h.left+'px',top:h.top+'px',transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'}),0);g.remove();u.classList.remove('lift');return}
  await fin(anim(g,[{opacity:1},{opacity:0}],{duration:140,fill:'forwards'}),0);g.remove();
  const c=cur.get(cuId());if(!c){u.classList.remove('lift');return}
- const k=keys.splice(fi,1)[0];keys.splice(i>fi?i-1:i,0,k);const was=c.order;c.items=keys;c.order='custom';await csave(c);render();if(was!='custom')toast('Order set to Custom.')}
+ const k=keys.splice(fi,1)[0];keys.splice(i>fi?i-1:i,0,k);const was=c.order,s0=snap([]);c.items=keys;c.order='custom';await csave(c);render();if(was!='custom')toast('Order set to Custom.',undoOf(s0))}
 document.addEventListener('keydown',async e=>{const gp=e.target.closest&&e.target.closest('.grip');if(!gp||(e.key!='ArrowUp'&&e.key!='ArrowDown'))return;const u=gp.closest('[data-unit]'),c=cur.get(cuId());if(!u||!c)return;e.preventDefault();
  const keys=cunits(c).map(x=>x.id),key=u.dataset.uk,i=keys.indexOf(key),j=i+(e.key=='ArrowUp'?-1:1);if(i<0||j<0||j>=keys.length)return;
  [keys[i],keys[j]]=[keys[j],keys[i]];c.items=keys;c.order='custom';await csave(c);render();document.querySelector(`.cuw>[data-uk="${CSS.escape(key)}"] .grip`)?.focus({preventScroll:false})});
@@ -958,6 +984,7 @@ function render(){let[r,...a]=(location.hash.slice(2)||'watchlist').split('/');i
 /* Genre breakdown: All / Films / Series are always as tall as the tallest of the three, so switching tabs never moves what is below. Each variant is rendered off-screen at the real width and measured. */
 function gbEq(){const w=$('#gbw');if(!w)return;w.style.minHeight='';const f=pf('st'),was=f.gt;let mx=0;try{for(const v of['all','movie','tv']){f.gt=v;const t=document.createElement('div');t.innerHTML=stats();const n=t.querySelector('#gbw');if(!n)continue;const c=document.createElement('div');c.className=w.className;c.style.cssText='position:absolute;visibility:hidden;pointer-events:none;left:0;right:0;top:0';c.innerHTML=n.innerHTML;const h=document.createElement('div');h.style.cssText='position:relative;height:0;overflow:visible;width:'+w.offsetWidth+'px';h.append(c);w.before(h);mx=Math.max(mx,c.offsetHeight);h.remove()}}finally{if(was===undefined)delete f.gt;else f.gt=was}if(mx)w.style.minHeight=mx+'px'}
 addEventListener('resize',()=>{if($('#gbw'))gbEq()});
+function gxSet(gn,open){const m=pf('gx');if(open)m[gn]=1;else delete m[gn];SV('prefs',P);const w=$('#wlbody');return w?gxAnim(w,gn,open):render()}
 /* Expanding / collapsing a group in To Watch and Catalog: the page is redrawn as before, then every card that moved glides from its old spot (FLIP) and the cards that appear unfold out of the spot of the group card (or fold into the first film when collapsing). */
 function gxAnim(w,gn,open){const draw=()=>keepY(()=>{w.innerHTML=wlBody()});
  if(RM.matches||!w.animate)return draw();
@@ -1108,7 +1135,7 @@ document.addEventListener('click',async e=>{if(MENU&&!e.target.closest('.sw2'))c
  if(a=='add')return add(id);
  if(a=='addcol')return addCol(id);
  if(a=='sf'){S.f=v;return paintS()}
- if((a=='next'||a=='prev')&&gn!=null){const m=pf('gx');if(a=='next')m[gn]=1;else delete m[gn];SV('prefs',P);const w=$('#wlbody');return w?gxAnim(w,gn,a=='next'):render()}
+ if((a=='next'||a=='prev')&&gn!=null)return gxSet(gn,a=='next');
  if(a=='colsee'){b.disabled=true;b.textContent='Loading\u2026';try{await colLoad(k);COLV.add(k);render()}catch(x){toast(x.message);b.disabled=false;b.textContent='See entire franchise'}return}
  if(a=='colhide'){COLV.delete(k);return render()}
  if(a=='coladd'){const c=CPART.get(k);return c&&addMany(cmiss(k).map(x=>x.id),c.name)}
@@ -1117,21 +1144,21 @@ document.addEventListener('click',async e=>{if(MENU&&!e.target.closest('.sw2'))c
  if(a=='gcancel')return $('#gdlg').close();
  if(a=='gcreate'){const nm=$('#gname').value.trim();if(!nm)return $('#gname').focus();const to=[...groups().keys()].find(x=>x.toLowerCase()==nm.toLowerCase())||nm;
   if(colName(to)){toast('That name belongs to a franchise. Pick another name.');return $('#gname').focus()}
-  for(const x of GP){const m=lib.get(x);if(m&&!colOn(m)){m.group=to;delete m.gord;await save(m)}}$('#gdlg').close();render();return toast('Grouped under \u201c'+to+'\u201d.')}
+  const s0=snap(GP);for(const x of GP){const m=lib.get(x);if(m&&!colOn(m)){m.group=to;delete m.gord;await save(m)}}$('#gdlg').close();render();return toast('Grouped under \u201c'+to+'\u201d.',undoOf(s0))}
  if(a=='gorder'){const ms=[...lib.values()].filter(x=>gname(x)==gn);if(!ms.length)return;const g=gobj(gn,ms);
   if(v=='custom'){if(g.custom)return;for(const[n,m]of g.movies.entries()){m[OK(m)]=n;await save(m)}}else{if(!g.custom)return;for(const m of ms){delete m[OK(m)];await save(m)}}
   return render()}
  if(a=='gnext'||a=='gprev'||a=='ungroup'){const ms=[...lib.values()].filter(x=>gname(x)==gn);if(!ms.length)return;const g=gobj(gn,ms);
   if(a=='ungroup'){if(colGrp(ms))return;if(confirm('Ungroup the movies in "'+gn+'"? The movies stay in your library.')){for(const c of cur.values()){const x=c.items.indexOf('g:'+gn);if(x>=0){c.items.splice(x,1,...g.movies.map(m=>m.id).filter(y=>!c.items.includes(y)));await csave(c)}}for(const m of ms){m.group='';delete m.gord;await save(m)}location.hash='#/watchlist'}return}
-  const M=a=='gnext'?g.movies.find(m=>m.status!='watched'):lastM(g);if(!M)return;const from=prog(g).pct;
+  const M=a=='gnext'?g.movies.find(m=>m.status!='watched'):lastM(g);if(!M)return;const from=prog(g).pct,s0=snap([M.id]);
   M.status=a=='gnext'?'watched':'want';await save(M);render();flash(g.id,from);
-  if(a=='gnext'&&prog(g).l==0)toast('Finished \u201c'+gn+'\u201d.');return}
+  if(a=='gnext'&&prog(g).l==0)toast('Finished \u201c'+gn+'\u201d.',undoOf(s0));return}
  if(a=='remove'){if(confirm('Remove "'+t.title+'" and its progress from your library?')){const g0=colOn(t)?gname(t):'',cid=t.col&&t.col.id;await drop(id);await cpurge(id);
    if(g0&&!groups().has(g0)){const rest=all().filter(x=>x.col&&x.col.id==cid).map(x=>x.id);for(const c of cur.values()){const k=c.items.indexOf('g:'+g0);if(k>=0){c.items.splice(k,1,...rest.filter(y=>!c.items.includes(y)));await csave(c)}}}location.hash='#/watchlist'}return}
  if(!t)return;
- if(a=='next'||a=='prev'){const E=a=='next'?nextEp(t):lastEp(t);if(!E)return;const from=prog(t).pct;E.e.w=a=='next'?T0:'';save(t);render();flash(id,from);
-  if(a=='next'&&st(t)=='watched')toast('Finished \u201c'+t.title+'\u201d.');return}
- if(a=='mwatch'){const w=t.status!='watched';t.status=w?'watched':'want';toast(w?'Marked as watched.':'Marked as unwatched.')}
+ if(a=='next'||a=='prev'){const E=a=='next'?nextEp(t):lastEp(t);if(!E)return;const from=prog(t).pct,s0=snap([t.id]);E.e.w=a=='next'?T0:'';save(t);render();flash(id,from);
+  if(a=='next'&&st(t)=='watched')toast('Finished \u201c'+t.title+'\u201d.',undoOf(s0));return}
+ if(a=='mwatch'){const w=t.status!='watched',s0=snap([t.id]);t.status=w?'watched':'want';toast(w?'Marked as watched.':'Marked as unwatched.',undoOf(s0))}
  if(a=='refresh'){try{toast('Refreshing\u2026');await refresh(t);toast('Episodes updated.')}catch(x){toast(x.message)}}
  if(a=='ep'){const E=t.seasons[si].eps[i];E.w=E.w?'':T0}
   if(a=='season')for(const E of t.seasons[si].eps)if(av(E))E.w=v=='1'?(E.w||T0):'';
@@ -1148,19 +1175,19 @@ document.addEventListener('change',async e=>{const el=e.target;
  if(el.dataset.cun!=null){const c=cur.get(el.dataset.cun),n=el.value.trim();if(!c)return;if(!n){el.value=c.title;return}c.title=n;await csave(c);return render()}
  if(el.dataset.cup!=null){const c=cur.get(el.dataset.cup);if(!c)return;c.purpose=el.value.trim();return csave(c)}
  if(el.dataset.e=='group'){const t=lib.get(decodeURIComponent(location.hash.slice(4))),v=el.value,by=!!(t&&t.col&&t.col.by);if(!t||(colOn(t)&&!by))return render();
-  if(v.startsWith('__f:')){const n=v.slice(4);if(by&&gname(t)==n)return render();if(by)await frLeave(t);await frAdd(t,n);toast('Added \u201c'+t.title+'\u201d to \u201c'+n+'\u201d.');return render()}
+  if(v.startsWith('__f:')){const n=v.slice(4);if(by&&gname(t)==n)return render();const s0=snap([t.id]);if(by)await frLeave(t);await frAdd(t,n);toast('Added \u201c'+t.title+'\u201d to \u201c'+n+'\u201d.',undoOf(s0));return render()}
   if(v&&colGrp(groups().get(v)))return render();
   if(by){await frLeave(t);if(v=='__new'){render();GP=[t.id];$('#gname').value='';$('#gdsub').textContent='\u201c'+t.title+'\u201d';$('#gdlg').showModal();$('#gname').focus();return}t.group=v;delete t.gord;await save(t);return render()}
   if(v=='__new'){GP=[t.id];$('#gname').value='';$('#gdsub').textContent='\u201c'+t.title+'\u201d';$('#gdlg').showModal();$('#gname').focus();return}
   t.group=v;delete t.gord;await save(t);return render()}
- if(el.dataset.e=='fradd'){const m=lib.get(el.value),n=el.dataset.g;if(m&&await frAdd(m,n))toast('Added \u201c'+m.title+'\u201d to \u201c'+n+'\u201d.');return render()}
+ if(el.dataset.e=='fradd'){const m=lib.get(el.value),n=el.dataset.g,s0=m&&snap([m.id]);if(m&&await frAdd(m,n))toast('Added \u201c'+m.title+'\u201d to \u201c'+n+'\u201d.',undoOf(s0));return render()}
  if(el.dataset.gr!=null){const old=el.dataset.gr,nn=el.value.trim();if(!nn||nn==old||colGrp(groups().get(old))){el.value=old;return}
   if(colName(nn)){toast('That name belongs to a franchise. Pick another name.');el.value=old;return}
   const to=[...groups().keys()].find(k=>k!=old&&k.toLowerCase()==nn.toLowerCase())||nn;
   for(const m of groups().get(old)||[]){m.group=to;await save(m)}for(const c of cur.values()){const x=c.items.indexOf('g:'+old);if(x>=0){c.items[x]='g:'+to;c.items=[...new Set(c.items)];await csave(c)}}location.hash='#/g/'+encodeURIComponent(to);return}
  if(el.id=='key')return okKey(el);
  if(el.dataset.oi!=null){const L=oiSrv();if(L[+el.dataset.oi]){L[+el.dataset.oi][el.dataset.f]=el.value.trim();SV('openin',L)}return}
- if(el.id=='imp'){try{const D=JSON.parse(await el.files[0].text()),X=D.settings||{},L=[...D.titles,...D.curations];if(X.tmdbKey)SV('key',X.tmdbKey);if(Array.isArray(X.openIn))SV('openin',X.openIn);if(typeof X.slugMap=='string')SV('slugmap',X.slugMap);if(X.theme)document.documentElement.dataset.t=localStorage.th=X.theme;if(X.prefs&&typeof X.prefs=='object'){P=X.prefs;SV('prefs',P)}let n=0;for(const t of L)if(t&&t.type=='curation'&&t.id&&t.title&&Array.isArray(t.items)){if(!cur.has(t.id)){await csave(t);n++}}else if(t&&t.id&&t.title&&t.type&&!lib.has(t.id)){await save(t);n++}toast(n+' titles imported.');paintSet();render()}catch{toast('That file is not a library export.')}el.value=''}});
+ if(el.id=='imp'){try{const D=JSON.parse(await el.files[0].text()),X=D.settings||{},L=[...D.titles,...D.curations];if(X.tmdbKey)SV('key',X.tmdbKey);if(Array.isArray(X.openIn))SV('openin',X.openIn);if(typeof X.slugMap=='string')SV('slugmap',X.slugMap);if(X.theme)document.documentElement.dataset.t=localStorage.th=X.theme;if(X.prefs&&typeof X.prefs=='object'){P=X.prefs;SV('prefs',P)}let n=0;const ad=[],adc=[];for(const t of L)if(t&&t.type=='curation'&&t.id&&t.title&&Array.isArray(t.items)){if(!cur.has(t.id)){await csave(t);n++;adc.push(t.id)}}else if(t&&t.id&&t.title&&t.type&&!lib.has(t.id)){await save(t);n++;ad.push(t.id)}toast(n+' titles imported.',n?async()=>{for(const i of ad)await drop(i);for(const i of adc)await cdrop(i);ccx();paintSet();render()}:null);paintSet();render()}catch{toast('That file is not a library export.')}el.value=''}});
 
 /* Drag a movie onto another movie or a group to group them. Pointer based, so the lifted poster can tilt and scale. */
 let GP=[];const DR={on:false,armed:false},clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),HIT='.c[data-mid],.c[data-gname]',DRG='.c[data-mid],.c[data-rid]';
@@ -1169,7 +1196,7 @@ const mov=m=>!!m&&(!colOn(m)||!!(m.col&&m.col.by)),valid=(id,t)=>{const m=lib.ge
 const pre=(a,b)=>{const x=a.split(/\s+/),y=b.split(/\s+/),o=[];for(let i=0;i<x.length&&i<y.length&&x[i].toLowerCase()==y[i].toLowerCase();i++)o.push(x[i]);const w=o.join(' ').replace(/[\s:\-\u2013,]+$/,'');return w.length<3||/^(the|an?)$/i.test(w)?'':w};
 function dragStart(){const c=DR.c,p=c&&c.querySelector('.p');if(!p||DR.on)return;DR.ins=null;DR.lv=false;const r=p.getBoundingClientRect(),g=p.cloneNode(true);
  g.className='p ghost';Object.assign(g.style,{width:r.width+'px',height:r.height+'px',left:r.left+'px',top:r.top+'px'});document.body.append(g);g.offsetWidth;
- Object.assign(DR,{on:true,g,ox:DR.x0-r.left,oy:DR.y0-r.top,tilt:-5,lx:DR.x,t:null});c.classList.add('lift');document.documentElement.classList.add('dragging');DR.re=c.dataset.rid!=null;if(DR.re){DR.ln=document.createElement('div');DR.ln.className='ins';document.body.append(DR.ln)}
+ Object.assign(DR,{on:true,mv:0,g,ox:DR.x0-r.left,oy:DR.y0-r.top,tilt:-5,lx:DR.x,t:null});c.classList.add('lift');document.documentElement.classList.add('dragging');DR.re=c.dataset.rid!=null;if(DR.re){DR.ln=document.createElement('div');DR.ln.className='ins';document.body.append(DR.ln)}
  if(!RM.matches)g.style.transform='rotate(-5deg) scale(1.07)';DR.raf=requestAnimationFrame(tick)}
 function tick(){if(!DR.on)return;const g=DR.g,v=DR.x-DR.lx;DR.lx=DR.x;DR.tilt+=(clamp(-5+v*1.5,-18,8)-DR.tilt)*.3;
  g.style.left=DR.x-DR.ox+'px';g.style.top=DR.y-DR.oy+'px';if(!RM.matches)g.style.transform=`rotate(${DR.tilt}deg) scale(1.07)`;
@@ -1185,24 +1212,25 @@ function lvChk(){const m=lib.get(DR.c.dataset.mid||DR.c.dataset.rid);let lv=fals
   else if(DR.c.dataset.gx!=null&&!DR.t){const ms=[...document.querySelectorAll('#wlbody .c[data-gx]')].filter(e=>e.dataset.gx==DR.c.dataset.gx),gp=ms[0]&&ms[0].parentNode,sp=Math.max(pad,(parseFloat(gp&&getComputedStyle(gp).rowGap)||22)/2+4,(parseFloat(gp&&getComputedStyle(gp).columnGap)||22)/2+4);
    lv=ms.length>0&&!ms.some(e=>{const r=e.getBoundingClientRect();return DR.x>=r.left-sp&&DR.x<=r.right+sp&&DR.y>=r.top-sp&&DR.y<=r.bottom+sp})}}
  if(lv!==!!DR.lv){DR.lv=lv;DR.g.classList.toggle('lv',lv);if(DR.re&&DR.ln)DR.ln.style.display=lv?'none':''}}
-async function leaveGrp(id){const m=lib.get(id);if(!canLeave(m))return;const gn=gname(m),by=!!(m.col&&m.col.by),last=(groups().get(gn)||[]).length<2;
+async function leaveGrp(id){const m=lib.get(id);if(!canLeave(m))return;const s0=snap([id]),gn=gname(m),by=!!(m.col&&m.col.by),last=(groups().get(gn)||[]).length<2;
  if(by)await frLeave(m);else{m.group='';delete m.gord;await save(m)}
  if(last)for(const c of cur.values()){const x=c.items.indexOf('g:'+gn);if(x>=0){c.items.splice(x,1,m.id);c.items=[...new Set(c.items)];await csave(c)}}
- toast('Removed \u201c'+m.title+'\u201d from \u201c'+gn+'\u201d.');
+ toast('Removed \u201c'+m.title+'\u201d from \u201c'+gn+'\u201d.',undoOf(s0));
  if(last&&location.hash.startsWith('#/g/'))location.hash='#/watchlist';else render()}
 /* Reorder inside a group: the nearest poster decides where the theme-color line sits (before or after it). */
 function reHit(){let b=null,bd=1/0;[...document.querySelectorAll('.c[data-rid]')].forEach((c,i)=>{const r=c.getBoundingClientRect(),d=Math.hypot(DR.x-(r.left+r.right)/2,DR.y-(r.top+r.bottom)/2);if(d<bd){bd=d;b={c,i}}});
  if(!b)return;const p=b.c.querySelector('.p').getBoundingClientRect(),bf=DR.x<(p.left+p.right)/2;
  DR.ins=b.i+(bf?0:1);Object.assign(DR.ln.style,{left:(bf?p.left-11:p.right+11)+'px',top:p.top+'px',height:p.height+'px'})}
 async function dragEnd(cancel){clearTimeout(DR.lp);DR.armed=false;if(!DR.on)return;DR.on=false;cancelAnimationFrame(DR.raf);
- const g=DR.g,c=DR.c,t=cancel?null:DR.t,id=c.dataset.mid,cur=g.style.transform||'none',from={left:g.style.left,top:g.style.top,transform:cur};DR.t=null;const lv=!cancel&&!!DR.lv&&!t;DR.lv=false;document.documentElement.classList.remove('dragging');
+ const g=DR.g,c=DR.c,t=cancel?null:DR.t,id=c.dataset.mid,cur=g.style.transform||'none',from={left:g.style.left,top:g.style.top,transform:cur};DR.t=null;const lv=!cancel&&!!DR.lv&&!t;DR.lv=false;const tog=!cancel&&!lv&&!t&&DR.touch&&!DR.re&&(DR.mv||0)<12&&c.dataset.gx!=null;document.documentElement.classList.remove('dragging');
  const sw=e=>{e.stopPropagation();e.preventDefault()};addEventListener('click',sw,true);setTimeout(()=>removeEventListener('click',sw,true),80);
+ if(tog){document.querySelectorAll('.dt').forEach(x=>x.classList.remove('dt'));g.remove();c.classList.remove('lift');navigator.vibrate&&navigator.vibrate(12);return gxSet(c.dataset.gx,false)}
  if(lv){const lid=c.dataset.mid||c.dataset.rid;if(DR.re){DR.re=false;DR.ln.remove()}document.querySelectorAll('.dt').forEach(x=>x.classList.remove('dt'));
   await fin(anim(g,[{opacity:1,transform:cur},{opacity:0,transform:'scale(.9)'}],{duration:160,fill:'forwards'}),0);g.remove();c.classList.remove('lift');return leaveGrp(lid)}
  if(DR.re){DR.re=false;DR.ln.remove();const rid=c.dataset.rid,ids=[...document.querySelectorAll('.c[data-rid]')].map(x=>x.dataset.rid),fi=ids.indexOf(rid),i=DR.ins;
   if(cancel||i==null||i==fi||i==fi+1){const h=c.querySelector('.p').getBoundingClientRect();await fin(anim(g,[from,{left:h.left+'px',top:h.top+'px',transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'}),0);g.remove();c.classList.remove('lift');return}
   await fin(anim(g,[{opacity:1,transform:cur},{opacity:0,transform:'scale(.9)'}],{duration:160,fill:'forwards'}),0);g.remove();c.classList.remove('lift');
-  ids.splice(fi,1);ids.splice(i>fi?i-1:i,0,rid);for(let k=0;k<ids.length;k++){const m=lib.get(ids[k]);if(m){m[OK(m)]=k;await save(m)}}render();toast('Order set to Custom.');return}
+  const s0=snap(ids);ids.splice(fi,1);ids.splice(i>fi?i-1:i,0,rid);for(let k=0;k<ids.length;k++){const m=lib.get(ids[k]);if(m){m[OK(m)]=k;await save(m)}}render();toast('Order set to Custom.',undoOf(s0));return}
  if(!t){const h=c.querySelector('.p').getBoundingClientRect();document.querySelectorAll('.dt').forEach(x=>x.classList.remove('dt'));
   await fin(anim(g,[from,{left:h.left+'px',top:h.top+'px',transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'}),0);g.remove();c.classList.remove('lift');return}
  const tp=t.querySelector('.p'),r=tp.getBoundingClientRect();
@@ -1210,7 +1238,7 @@ async function dragEnd(cancel){clearTimeout(DR.lp);DR.armed=false;if(!DR.on)retu
  t.classList.remove('dt');anim(g,[{opacity:1},{opacity:0}],{duration:180,fill:'forwards'});
  await fin(anim(tp,[{transform:'rotate(2.5deg) scale(1.06)'},{transform:'rotate(-4deg) scale(1.1)'},{transform:'rotate(2deg) scale(1.03)'},{transform:'none'}],{duration:380,easing:'ease-out'}),0);
  g.remove();c.classList.remove('lift');await dropOn(id,t)}
-async function dropOn(id,t){const m=lib.get(id);if(!mov(m))return;const join=async(x,to)=>{if(!mov(x))return;const from=gname(x);if(x.col&&x.col.by)await frLeave(x);if(colGrp(groups().get(to))){if(await frAdd(x,to)){await gEmpty(from,x);toast('Added \u201c'+x.title+'\u201d to \u201c'+to+'\u201d.');render()}return}x.group=to;delete x.gord;await save(x);await gEmpty(from,x);toast('Added \u201c'+x.title+'\u201d to \u201c'+to+'\u201d.');render()},
+async function dropOn(id,t){const m=lib.get(id);if(!mov(m))return;const join=async(x,to)=>{if(!mov(x))return;const from=gname(x),s0=snap([x.id]);if(x.col&&x.col.by)await frLeave(x);if(colGrp(groups().get(to))){if(await frAdd(x,to)){await gEmpty(from,x);toast('Added \u201c'+x.title+'\u201d to \u201c'+to+'\u201d.',undoOf(s0));render()}return}x.group=to;delete x.gord;await save(x);await gEmpty(from,x);toast('Added \u201c'+x.title+'\u201d to \u201c'+to+'\u201d.',undoOf(s0));render()},
  gEmpty=async(from,x)=>{if(!from||groups().has(from))return;for(const c of cur.values()){const k=c.items.indexOf('g:'+from);if(k>=0){c.items.splice(k,1,x.id);c.items=[...new Set(c.items)];await csave(c)}}};/* a group left without films is gone (groups exist only through their films); curations that listed it keep the film instead */
  if(t.dataset.gname!=null)return join(m,t.dataset.gname);
  const o=lib.get(t.dataset.mid);if(!o||o===m)return;const gm=gname(m),go=gname(o);
@@ -1222,9 +1250,38 @@ document.addEventListener('pointerdown',e=>{if(DR.on||e.button>0||e.target.close
 document.addEventListener('pointermove',e=>{if(!DR.armed||e.pointerId!=DR.pid)return;DR.x=e.clientX;DR.y=e.clientY;
  if(!DR.on&&Math.hypot(DR.x-DR.x0,DR.y-DR.y0)>(DR.touch?10:6)){if(DR.touch){DR.armed=false;clearTimeout(DR.lp);tlk()}else dragStart()}});
 document.addEventListener('pointerup',e=>{if(e.pointerId==DR.pid){dragEnd(false);tlk()}});document.addEventListener('pointercancel',e=>{if(e.pointerId==DR.pid){dragEnd(true);tlk()}});
-document.addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest(DRG))e.preventDefault()});
-for(const ev of['touchend','touchcancel'])document.addEventListener(ev,e=>{if(e.touches.length)return;if(DR.armed||DR.on){dragEnd(ev=='touchcancel');tlk()}if(CD.armed||CD.on){cuDragEnd(ev=='touchcancel');tlk()}},{passive:true});
-document.addEventListener('contextmenu',e=>{if(DR.touch&&(DR.armed||DR.on)&&e.target.closest(DRG))e.preventDefault()});
+document.addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest(DRG+',.c[data-gname]'))e.preventDefault()});
+for(const ev of['touchend','touchcancel'])document.addEventListener(ev,e=>{if(e.touches.length)return;if(DR.armed||DR.on){dragEnd(ev=='touchcancel');tlk()}if(GS.armed||GS.on)gsReset();if(CD.armed||CD.on){cuDragEnd(ev=='touchcancel');tlk()}},{passive:true});
+document.addEventListener('contextmenu',e=>{if((DR.touch&&(DR.armed||DR.on)&&e.target.closest(DRG))||((GS.armed||GS.on)&&e.target.closest('.c[data-gname]')))e.preventDefault()});
+/* No browser menu on a long press with a finger or pen, anywhere (on Windows it appears after letting go, when the drag/hold handlers are already done). A mouse right-click and text fields (copy/paste) keep their menu. */
+let LTP=0;for(const t of['pointerdown','pointerup'])addEventListener(t,e=>{if(e.pointerType=='touch'||e.pointerType=='pen')LTP=performance.now()},true);
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]'))return;if(e.pointerType=='touch'||e.pointerType=='pen'||(e.pointerType!='mouse'&&performance.now()-LTP<1500))e.preventDefault()},true);
+
+/* Press and hold a group to open or close it (touchscreens, To Watch and Catalog). Hold for ~0.4 s (small buzz, it lifts), then let go without moving:
+   a collapsed group card expands, a film of an open group collapses its group. Moving the finger instead cancels (collapsed card) or drags the film as before (open group). */
+function gsReset(){clearTimeout(GS.lp);const c=GS.c;if(c)c.classList.remove('gsw');GS.armed=false;GS.on=false;GS.c=null;tlk()}
+document.addEventListener('pointerdown',e=>{if(e.pointerType!='touch'||!e.isPrimary||GS.armed||GS.on||DR.on||e.target.closest('button,input,select,textarea,.pr'))return;const c=e.target.closest('#wlbody .c[data-gname]');if(!c||performance.now()-LSC<180)return;
+ Object.assign(GS,{c,gn:c.dataset.gname,x0:e.clientX,y0:e.clientY,pid:e.pointerId,armed:true,moved:false,t0:performance.now(),sy:scrollY});clearTimeout(GS.lp);tlk();
+ GS.lp=setTimeout(()=>{if(GS.armed&&LSC<GS.t0&&Math.abs(scrollY-GS.sy)<2){GS.armed=false;GS.on=true;navigator.vibrate&&navigator.vibrate(8);c.classList.add('gsw');tlk()}else{GS.armed=false;tlk()}},380)});
+document.addEventListener('pointermove',e=>{
+ if(DR.on&&e.pointerId==DR.pid)DR.mv=Math.max(DR.mv||0,Math.hypot(DR.x-DR.x0,DR.y-DR.y0));
+ if(e.pointerId!=GS.pid)return;
+ if(GS.armed){if(Math.hypot(e.clientX-GS.x0,e.clientY-GS.y0)>10){GS.armed=false;clearTimeout(GS.lp);tlk()}return}
+ if(GS.on&&!GS.moved&&Math.hypot(e.clientX-GS.x0,e.clientY-GS.y0)>24){GS.moved=true;GS.c&&GS.c.classList.remove('gsw')}});
+for(const t of['pointerup','pointercancel'])document.addEventListener(t,e=>{if(e.pointerId!=GS.pid||!(GS.armed||GS.on))return;const was=GS.on,go=was&&!GS.moved&&t=='pointerup',gn=GS.gn;gsReset();
+ if(was){const sw=x=>{x.stopPropagation();x.preventDefault()};addEventListener('click',sw,true);setTimeout(()=>removeEventListener('click',sw,true),80)}
+ if(go){navigator.vibrate&&navigator.vibrate(12);gxSet(gn,true)}});
+
+/* Undo for actions that are hard to take back by hand. snap() copies the records an action may touch (plus all curations, which are small); undoOf() then compares with now and returns a function that puts back exactly the records that changed (records the action created are removed again). */
+const snap=ids=>({L:new Map([...new Set(ids)].map(i=>[i,lib.has(i)?structuredClone(lib.get(i)):null])),C:new Map([...cur.values()].map(c=>[c.id,structuredClone(c)]))});
+const grpIds=()=>all().filter(x=>x.group).map(x=>x.id);
+function undoOf(s){const j=x=>JSON.stringify(x??null),L=[...s.L].filter(([i,r])=>j(lib.get(i))!==j(r)),C=[...s.C].filter(([i,r])=>j(cur.get(i))!==j(r));
+ return async()=>{for(const[i,r]of L){const m=lib.get(i);if(!r){if(m)await drop(i)}else if(m){for(const k of Object.keys(m))delete m[k];Object.assign(m,structuredClone(r));await save(m)}else await save(structuredClone(r))}
+  for(const[i,r]of C){const c=cur.get(i);if(!r){if(c)await cdrop(i)}else if(c){for(const k of Object.keys(c))delete c[k];Object.assign(c,structuredClone(r));await csave(c)}else await csave(structuredClone(r))}
+  ccx();render()}}
+/* Input mode: html.tch while the pointer used last is a finger (see the html.tch rules in the CSS). */
+{const de=document.documentElement,set=v=>{if(de.classList.contains('tch')!==v)de.classList.toggle('tch',v)};set(matchMedia('(hover:none)').matches);
+ addEventListener('pointerdown',e=>set(e.pointerType=='touch'),true);addEventListener('pointermove',e=>{if(e.pointerType=='mouse')set(false)},true)}
 
 /* Personal rating: hover or tap the stars (half steps, click the same value to clear); keyboard: arrows, 0 clears. */
 const fillR=(p,v)=>[...p.querySelectorAll('.sx')].forEach((x,i)=>x.style.setProperty('--f',Math.max(0,Math.min(100,(v-i)*100))+'%')),
@@ -1254,7 +1311,7 @@ $('#sic').innerHTML=ICON.search;$('[data-a=closesearch]').innerHTML=ICON.x;$('#c
    1. Delete the old notes in UPD.n and write only the changes made since the last version, as short plain sentences.
    2. Change UPD.v to a new value (e.g. the date, add .2 for a second change on the same day), otherwise the popup will not show again.
    Do not add a changelog anywhere else. */
-const UPD={v:'2026-12-14.6',n:['<b>Cleaner scrollbars.</b> The little arrows at the top and bottom of the scrollbar are gone.','<b>Softer groups in Curations.</b> Groups have rounded corners and a quieter outline, and the red line of the Up next film now sits right against it.','<b>Collapse button on the left.</b> Every film of an open group now has the collapse button at the top left.','<b>Move films between groups.</b> Drag a film out of an open group onto any other group, open or collapsed. A group left without films disappears.']};
+const UPD={v:'2026-12-15.5',n:['<b>No browser menu on long press.</b> Pressing and holding with a finger no longer opens the browser menu. Right-click with a mouse is unchanged.','<b>Undo.</b> Messages for actions that are hard to take back by hand (marking watched, finishing, grouping, moving or adding films, reordering, importing) now have an Undo link.','<b>Touch works everywhere.</b> As soon as you use a finger, buttons that normally wait for hover (group expand, watched circles, ratings, remove) stay visible, even on a touchscreen laptop. Move the mouse and hover is back.','<b>Press and hold a group.</b> On a touchscreen, press a collapsed group until it lifts, then let go to expand it. Press a film of an open group until it lifts, then let go without moving to collapse the group. Dragging films works as before.','<b>Calmer popups.</b> With a popup open, the page behind no longer scrolls or shows a lighter scrollbar strip, popups no longer shift sideways or flash a scrollbar while closing, and every popup closes when you click outside it.']};
 function showUpd(){$('#ulist').innerHTML=UPD.n.map(x=>'<li>'+x+'</li>').join('');localStorage.cjupd=UPD.v;$('#udlg').showModal()}
 setTimeout(()=>{const k=localStorage.cjupd;if(k!=UPD.v&&(k||LS('key','')))showUpd();else if(!k)localStorage.cjupd=UPD.v},700);
 function xExport(code){const u=URL.createObjectURL(new Blob([JSON.stringify({app:'cinema-journal',version:2,...(code?{syncCode:code}:{}),titles:all(),curations:[...cur.values()],settings:{tmdbKey:LS('key',''),openIn:LS('openin',[]),slugMap:LS('slugmap','&:amp'),theme:localStorage.th||document.documentElement.dataset.t,prefs:P}},null,1)],{type:'application/json'})),x=document.createElement('a');x.href=u;x.download='cinema-journal-'+T0+'.json';x.click();URL.revokeObjectURL(u)}
@@ -1287,6 +1344,9 @@ function xOpen(){$('#xin').value='';$('#xgo').disabled=true;$('#xgo').textConten
  $('#xdlg').showModal();$('#xin').focus()}
 $('#xin').addEventListener('input',e=>{$('#xgo').disabled=xBusy||e.target.value.trim()!='DELETE'});
 $('#xdlg').addEventListener('cancel',e=>{if(xBusy)e.preventDefault()});
+/* Every popup closes when the dimmed area around it is clicked (press and release both outside the box). It asks the popup first, exactly like Esc does, so a popup that must stay (delete account while it is working) can refuse. */
+for(const d of document.querySelectorAll('dialog')){let dn=false;const out=e=>{if(e.target!==d)return false;const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
+ d.addEventListener('pointerdown',e=>{dn=out(e)});d.addEventListener('click',e=>{const go=dn&&out(e);dn=false;if(go&&d.open&&d.dispatchEvent(new Event('cancel',{cancelable:true})))d.close()})}
 async function xCloud(code){await syLoadFB();const F=SY.fb,ds=(await F.getDocs(F.collection(SY.db,'libraries',code,'items'))).docs;
  for(let i=0;i<ds.length||!i;i+=399){const b=F.writeBatch(SY.db);
   if(!i)b.set(xTomb(F,code),{d:'',u:Date.now(),x:true});
